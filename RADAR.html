@@ -1,0 +1,4145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RADAR — Navigasi Pintar untuk Hasil Belajar</title>
+
+  <!-- Google Fonts: Bruno Ace SC (Title), Saira (Main UI Text), Iceland (Creators Tab), JetBrains Mono (Scores) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bruno+Ace+SC&family=Iceland&family=JetBrains+Mono:wght@500;600;700&family=Saira:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Saira', 'sans-serif'],
+            brand: ['"Bruno Ace SC"', 'sans-serif'],
+            iceland: ['Iceland', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            radar: {
+              bg: 'var(--radar-bg)',
+              surface: 'var(--radar-surface)',
+              elevated: 'var(--radar-elevated)',
+              border: 'var(--radar-border)',
+              text: 'var(--radar-text)',
+              muted: 'var(--radar-muted)',
+              accent: 'var(--radar-accent)',
+              accentText: 'var(--radar-accent-text)',
+              accentFg: 'var(--radar-accent-fg)',
+              secondary: 'var(--radar-secondary)',
+              danger: 'var(--radar-danger)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ===================================================================== */
+    /* 1. FIVE DARK COLOR THEMES & SMOOTH TRANSITIONS                        */
+    /* ===================================================================== */
+    :root {
+      color-scheme: dark;
+    }
+
+    :root,
+    [data-theme="radar-gold"] {
+      --radar-bg: #080808;
+      --radar-surface: #111111;
+      --radar-elevated: #191919;
+      --radar-border: #2a2927;
+      --radar-text: #f7f6f2;
+      --radar-muted: #9b978e;
+      --radar-accent: #facc15;
+      --radar-accent-text: #fde047;
+      --radar-accent-fg: #0a0a09;
+      --radar-secondary: #f59e0b;
+      --radar-danger: #f87171;
+      --radar-glow: rgba(250, 204, 21, 0.22);
+      --radar-grid: rgba(250, 204, 21, 0.04);
+      --radar-grad-start: rgba(250, 204, 21, 0.22);
+      --radar-grad-end: rgba(245, 158, 11, 0.08);
+
+      /* Multi-Tone Widget Tokens (Kuning -> Pink untuk Diagram Radar & Cursor) */
+      --widget-hero-bg: #13120e;
+      --widget-hero-border: #2e2a1f;
+      --widget-1-bg: #15120c;
+      --widget-1-border: #362c18;
+      --widget-1-accent: #facc15;
+      --widget-1-accent-text: #fde047;
+      --widget-2-bg: #17100c;
+      --widget-2-border: #3d2417;
+      --widget-2-accent: #fb923c;
+      --widget-2-accent-text: #fdba74;
+      --widget-2-grad-start: rgba(251, 146, 60, 0.24);
+      --widget-2-grad-end: rgba(250, 204, 21, 0.10);
+      --widget-2-glow: rgba(251, 146, 60, 0.24);
+      --widget-3-bg: #1c0c19;
+      --widget-3-border: #471d3f;
+      --widget-3-accent: #ec4899;
+      --widget-3-accent-text: #f472b6;
+      --widget-3-glow: rgba(236, 72, 153, 0.30);
+      --widget-4-bg: #111113;
+      --widget-4-border: #292724;
+      --widget-5-bg: #14120d;
+      --widget-5-border: #302b1d;
+      --widget-5-accent: #eab308;
+      --widget-5-accent-text: #fde047;
+    }
+
+    [data-theme="radar-violet"] {
+      --radar-bg: #08060e;
+      --radar-surface: #110e1c;
+      --radar-elevated: #191429;
+      --radar-border: #2b2345;
+      --radar-text: #f5f3ff;
+      --radar-muted: #9a90bc;
+      --radar-accent: #a855f7;
+      --radar-accent-text: #c084fc;
+      --radar-accent-fg: #ffffff;
+      --radar-secondary: #ec4899;
+      --radar-danger: #fb7185;
+      --radar-glow: rgba(168, 85, 247, 0.25);
+      --radar-grid: rgba(168, 85, 247, 0.045);
+      --radar-grad-start: rgba(168, 85, 247, 0.25);
+      --radar-grad-end: rgba(236, 72, 153, 0.10);
+
+      /* Multi-Tone Widget Tokens (Ungu -> Biru untuk Diagram Radar & Cursor) */
+      --widget-hero-bg: #120e1e;
+      --widget-hero-border: #2d224a;
+      --widget-1-bg: #140e22;
+      --widget-1-border: #342359;
+      --widget-1-accent: #a855f7;
+      --widget-1-accent-text: #c084fc;
+      --widget-2-bg: #190d1e;
+      --widget-2-border: #421d4a;
+      --widget-2-accent: #e879f9;
+      --widget-2-accent-text: #f0abfc;
+      --widget-2-grad-start: rgba(232, 121, 249, 0.25);
+      --widget-2-grad-end: rgba(168, 85, 247, 0.11);
+      --widget-2-glow: rgba(232, 121, 249, 0.24);
+      --widget-3-bg: #0a1624;
+      --widget-3-border: #1a3a5c;
+      --widget-3-accent: #22d3ee;
+      --widget-3-accent-text: #67e8f9;
+      --widget-3-glow: rgba(34, 211, 238, 0.28);
+      --widget-4-bg: #100d1b;
+      --widget-4-border: #282040;
+      --widget-5-bg: #150e20;
+      --widget-5-border: #35214d;
+      --widget-5-accent: #c084fc;
+      --widget-5-accent-text: #e9d5ff;
+    }
+
+    [data-theme="radar-cyan"] {
+      --radar-bg: #050a0f;
+      --radar-surface: #0c141e;
+      --radar-elevated: #121f2e;
+      --radar-border: #1e3347;
+      --radar-text: #f0f9ff;
+      --radar-muted: #86a2ba;
+      --radar-accent: #22d3ee;
+      --radar-accent-text: #67e8f9;
+      --radar-accent-fg: #05131a;
+      --radar-secondary: #3b82f6;
+      --radar-danger: #f87171;
+      --radar-glow: rgba(34, 211, 238, 0.22);
+      --radar-grid: rgba(34, 211, 238, 0.04);
+      --radar-grad-start: rgba(34, 211, 238, 0.22);
+      --radar-grad-end: rgba(59, 130, 246, 0.09);
+
+      /* Multi-Tone Widget Tokens (Biru -> Kuning untuk Diagram Radar & Cursor) */
+      --widget-hero-bg: #0b141f;
+      --widget-hero-border: #1c334a;
+      --widget-1-bg: #0a1620;
+      --widget-1-border: #19394f;
+      --widget-1-accent: #22d3ee;
+      --widget-1-accent-text: #67e8f9;
+      --widget-2-bg: #0b1224;
+      --widget-2-border: #1d315c;
+      --widget-2-accent: #60a5fa;
+      --widget-2-accent-text: #93c5fd;
+      --widget-2-grad-start: rgba(59, 130, 246, 0.25);
+      --widget-2-grad-end: rgba(34, 211, 238, 0.11);
+      --widget-2-glow: rgba(96, 165, 250, 0.24);
+      --widget-3-bg: #19150a;
+      --widget-3-border: #423716;
+      --widget-3-accent: #facc15;
+      --widget-3-accent-text: #fde047;
+      --widget-3-glow: rgba(250, 204, 21, 0.28);
+      --widget-4-bg: #0b131d;
+      --widget-4-border: #1b2e42;
+      --widget-5-bg: #0b1522;
+      --widget-5-border: #1c3552;
+      --widget-5-accent: #38bdf8;
+      --widget-5-accent-text: #7dd3fc;
+    }
+
+    [data-theme="radar-emerald"] {
+      --radar-bg: #050c09;
+      --radar-surface: #0c1712;
+      --radar-elevated: #12231c;
+      --radar-border: #1e382d;
+      --radar-text: #ecfdf5;
+      --radar-muted: #86a899;
+      --radar-accent: #10b981;
+      --radar-accent-text: #34d399;
+      --radar-accent-fg: #041710;
+      --radar-secondary: #14b8a6;
+      --radar-danger: #fb7185;
+      --radar-glow: rgba(16, 185, 129, 0.22);
+      --radar-grid: rgba(16, 185, 129, 0.04);
+      --radar-grad-start: rgba(16, 185, 129, 0.22);
+      --radar-grad-end: rgba(20, 184, 166, 0.09);
+
+      /* Multi-Tone Widget Tokens (Hijau -> Ungu untuk Diagram Radar & Cursor) */
+      --widget-hero-bg: #0b1812;
+      --widget-hero-border: #1c3b2d;
+      --widget-1-bg: #0a1912;
+      --widget-1-border: #193e2d;
+      --widget-1-accent: #10b981;
+      --widget-1-accent-text: #34d399;
+      --widget-2-bg: #10190c;
+      --widget-2-border: #293e1b;
+      --widget-2-accent: #a3e635;
+      --widget-2-accent-text: #bef264;
+      --widget-2-grad-start: rgba(163, 230, 53, 0.22);
+      --widget-2-grad-end: rgba(16, 185, 129, 0.10);
+      --widget-2-glow: rgba(163, 230, 53, 0.22);
+      --widget-3-bg: #140d24;
+      --widget-3-border: #382366;
+      --widget-3-accent: #a855f7;
+      --widget-3-accent-text: #c084fc;
+      --widget-3-glow: rgba(168, 85, 247, 0.30);
+      --widget-4-bg: #0b1611;
+      --widget-4-border: #1b3429;
+      --widget-5-bg: #0b1813;
+      --widget-5-border: #1c3c2f;
+      --widget-5-accent: #34d399;
+      --widget-5-accent-text: #6ee7b7;
+    }
+
+    [data-theme="radar-crimson"] {
+      --radar-bg: #0c060b;
+      --radar-surface: #160c14;
+      --radar-elevated: #22121f;
+      --radar-border: #3b1e35;
+      --radar-text: #fdf2f8;
+      --radar-muted: #b88aa9;
+      --radar-accent: #ec4899;
+      --radar-accent-text: #f472b6;
+      --radar-accent-fg: #ffffff;
+      --radar-secondary: #f472b6;
+      --radar-danger: #ff2626;
+      --radar-glow: rgba(236, 72, 153, 0.26);
+      --radar-grid: rgba(236, 72, 153, 0.048);
+      --radar-grad-start: rgba(236, 72, 153, 0.26);
+      --radar-grad-end: rgba(244, 114, 182, 0.11);
+
+      /* Multi-Tone Widget Tokens (Pink -> Hijau untuk Diagram Radar & Cursor) */
+      --widget-hero-bg: #170c15;
+      --widget-hero-border: #3d1e37;
+      --widget-1-bg: #190c17;
+      --widget-1-border: #421d3b;
+      --widget-1-accent: #ec4899;
+      --widget-1-accent-text: #f472b6;
+      --widget-2-bg: #1b0e12;
+      --widget-2-border: #47212c;
+      --widget-2-accent: #fb7185;
+      --widget-2-accent-text: #fda4af;
+      --widget-2-grad-start: rgba(251, 113, 133, 0.25);
+      --widget-2-grad-end: rgba(245, 158, 11, 0.11);
+      --widget-2-glow: rgba(251, 113, 133, 0.24);
+      --widget-3-bg: #0a1b13;
+      --widget-3-border: #1b4332;
+      --widget-3-accent: #10b981;
+      --widget-3-accent-text: #34d399;
+      --widget-3-glow: rgba(16, 185, 129, 0.28);
+      --widget-4-bg: #140b13;
+      --widget-4-border: #351b30;
+      --widget-5-bg: #180c16;
+      --widget-5-border: #3e1d38;
+      --widget-5-accent: #f472b6;
+      --widget-5-accent-text: #f9a8d4;
+    }
+
+    /* High-Contrast Below-KKTP Red Highlight (Vivid on All & Pink Themes) */
+    .score-below-kktp,
+    input.score-below-kktp {
+      color: var(--radar-danger) !important;
+      -webkit-text-fill-color: var(--radar-danger) !important;
+      font-weight: 700 !important;
+    }
+
+    .cell-below-kktp {
+      background-color: rgba(248, 113, 113, 0.14) !important;
+    }
+
+    [data-theme="radar-crimson"] .score-below-kktp,
+    [data-theme="radar-crimson"] input.score-below-kktp {
+      color: #ff2424 !important;
+      -webkit-text-fill-color: #ff2424 !important;
+      text-shadow: 0 0 10px rgba(255, 36, 36, 0.55);
+    }
+
+    [data-theme="radar-crimson"] .cell-below-kktp {
+      background-color: rgba(255, 36, 36, 0.18) !important;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Keep Form Inputs Strictly Dark Mode Even With Browser Autofill */
+    input {
+      background-color: transparent;
+      color: var(--radar-text);
+      caret-color: var(--radar-accent);
+      color-scheme: dark;
+    }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+      background-color: var(--radar-bg) !important;
+      color: var(--radar-text) !important;
+      -webkit-box-shadow: 0 0 0 1000px var(--radar-bg) inset !important;
+      -webkit-text-fill-color: var(--radar-text) !important;
+      caret-color: var(--radar-accent);
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Saira', sans-serif;
+      background-color: var(--radar-bg);
+      color: var(--radar-text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(to right, var(--radar-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--radar-grid) 1px, transparent 1px),
+        radial-gradient(circle at 50% 0%, var(--radar-glow), transparent 58%);
+      background-size: 36px 36px, 36px 36px, 100% 100%;
+      transition: background-color 0.45s ease, color 0.45s ease;
+    }
+
+    @media (min-height: 540px) {
+      body.is-viewport-locked {
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow-y: hidden;
+      }
+
+      body.is-viewport-locked main {
+        min-height: 0;
+        overflow: hidden;
+      }
+    }
+
+    /* Smooth Theme Color Transitions */
+    header,
+    footer,
+    .radar-card,
+    .radar-target-gradient-box,
+    .radar-btn-gradient,
+    .radar-btn-clean,
+    button,
+    input,
+    span,
+    p,
+    h1,
+    h2,
+    h3,
+    pre,
+    svg,
+    svg * {
+      transition:
+        background-color 0.45s ease,
+        border-color 0.45s ease,
+        color 0.45s ease,
+        box-shadow 0.45s ease,
+        fill 0.45s ease,
+        stroke 0.45s ease;
+    }
+
+    /* ===================================================================== */
+    /* 2. RADAR SIGNAL CIRCLE CURSOR                                         */
+    /* ===================================================================== */
+    #tactical-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 30px;
+      height: 30px;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.2s ease, width 0.2s ease, height 0.2s ease;
+    }
+
+    @keyframes cursorRadarWave {
+      0% {
+        transform: scale(0.55);
+        opacity: 0.75;
+      }
+      100% {
+        transform: scale(1.45);
+        opacity: 0;
+      }
+    }
+
+    .cursor-radar-wave {
+      transform-origin: 16px 16px;
+      animation: cursorRadarWave 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      #tactical-cursor {
+        display: none !important;
+      }
+    }
+
+    /* ===================================================================== */
+    /* 3. CLEAN & FUTURISTIC SURFACES, GRADIENT BOXES & BUTTONS              */
+    /* ===================================================================== */
+    .radar-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 100%), var(--radar-surface);
+      border: 1px solid var(--radar-border);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 12px 32px -18px rgba(0, 0, 0, 0.75);
+    }
+
+    .radar-target-gradient-box {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--widget-2-grad-start, var(--radar-grad-start)) 0%, var(--widget-2-bg, var(--radar-surface)) 55%, var(--widget-2-grad-end, var(--radar-grad-end)) 100%);
+      border: 1px solid var(--widget-2-accent, var(--radar-accent));
+      border-color: color-mix(in srgb, var(--widget-2-accent, var(--radar-accent)) 45%, var(--widget-2-border, var(--radar-border)));
+      box-shadow: 0 0 26px -10px var(--widget-2-glow, var(--radar-glow));
+    }
+
+    .radar-target-gradient-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, var(--widget-2-glow, var(--radar-glow)), transparent 65%);
+      pointer-events: none;
+    }
+
+    /* Individual Aesthetic Multi-Tone Dashboard Widget Surfaces */
+    .widget-hero-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 100%), var(--widget-hero-bg);
+      border-color: var(--widget-hero-border);
+    }
+
+    .widget-scan-card {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 100%), var(--widget-1-bg);
+      border-color: var(--widget-1-border);
+    }
+
+    .widget-target-card {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 100%), var(--widget-2-bg);
+      border-color: var(--widget-2-border);
+    }
+
+    .widget-radar-card {
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 100%), var(--widget-3-bg);
+      border-color: var(--widget-3-border);
+    }
+
+    .widget-sheet-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 100%), var(--widget-4-bg);
+      border-color: var(--widget-4-border);
+    }
+
+    .widget-trend-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 100%), var(--widget-5-bg);
+      border-color: var(--widget-5-border);
+    }
+
+    .widget-target-card input[type="range"].radar-slider::-webkit-slider-thumb {
+      background: var(--widget-2-accent, var(--radar-accent));
+      box-shadow: 0 0 14px var(--widget-2-glow, var(--radar-glow));
+    }
+
+    .radar-btn-clean {
+      border: 1px solid var(--radar-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .radar-btn-clean:hover:not(:disabled) {
+      border-color: var(--radar-accent);
+      box-shadow: 0 0 16px -6px var(--radar-glow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .radar-btn-gradient {
+      background: linear-gradient(135deg, var(--radar-accent) 0%, var(--radar-secondary) 100%);
+      color: var(--radar-accent-fg);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 0 22px -6px var(--radar-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: filter 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.45s ease;
+    }
+
+    .radar-btn-gradient:hover:not(:disabled) {
+      filter: brightness(1.08);
+      border-color: rgba(255, 255, 255, 0.52);
+      box-shadow: 0 0 28px -4px var(--radar-glow), inset 0 1px 0 rgba(255, 255, 255, 0.48);
+    }
+
+    /* Smooth Scale-Up on Hover & Return to Original Size on Unhover (Except Pindai Rapor) */
+    button:not(:disabled),
+    label[for] {
+      transform: scale(1);
+      transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.45s ease,
+        border-color 0.45s ease,
+        color 0.45s ease,
+        box-shadow 0.45s ease,
+        filter 0.2s ease,
+        opacity 0.2s ease;
+    }
+
+    button:not(:disabled):hover,
+    label[for]:hover {
+      transform: scale(1.045);
+    }
+
+    #rapor-dropzone,
+    #avatar-hover-label,
+    #avatar-hover-label:hover {
+      transform: none !important;
+    }
+
+    @keyframes raporSpinnerRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .rapor-spinner {
+      animation: raporSpinnerRotate 0.8s linear infinite !important;
+    }
+
+    /* ===================================================================== */
+    /* 4. RADAR WORDMARK GRADIENT & REFINED CYBER GLITCH ANIMATIONS          */
+    /* ===================================================================== */
+    .radar-title-gradient {
+      background: linear-gradient(135deg, #ffffff 15%, var(--radar-accent-text) 58%, var(--radar-secondary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .radar-glitch {
+      position: relative;
+      display: inline-block;
+      animation: radarGlitchCore 5.4s infinite ease-in-out;
+    }
+
+    .radar-glitch::before,
+    .radar-glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(135deg, #ffffff 18%, var(--radar-accent-text) 60%, var(--radar-secondary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .radar-glitch::before {
+      left: 2px;
+      text-shadow: -2px 0 #38bdf8, 1px 0 var(--radar-accent);
+      animation: radarGlitchTop 4.8s infinite steps(1, end);
+    }
+
+    .radar-glitch::after {
+      left: -2px;
+      text-shadow: 2px 0 var(--radar-secondary), -1px 0 #f43f5e;
+      animation: radarGlitchBottom 5.2s infinite steps(1, end);
+    }
+
+    @keyframes radarGlitchCore {
+      0%, 84%, 100% {
+        transform: skewX(0deg) translateX(0);
+        filter: drop-shadow(0 0 18px var(--radar-glow));
+      }
+      85% {
+        transform: skewX(-4deg) translateX(-1px);
+        filter: drop-shadow(0 0 26px var(--radar-glow));
+      }
+      86% {
+        transform: skewX(3deg) translateX(1.5px);
+      }
+      87% {
+        transform: skewX(0deg) translateX(0);
+      }
+      93% {
+        transform: skewX(2deg) translateX(-1px);
+      }
+      94% {
+        transform: skewX(0deg) translateX(0);
+      }
+    }
+
+    @keyframes radarGlitchTop {
+      0%, 82%, 100% {
+        clip-path: inset(0 0 100% 0);
+        transform: translate(0);
+        opacity: 0;
+      }
+      83% {
+        clip-path: inset(8% 0 68% 0);
+        transform: translate(-3.5px, -1px);
+        opacity: 0.92;
+      }
+      84.5% {
+        clip-path: inset(44% 0 32% 0);
+        transform: translate(3px, 1px);
+        opacity: 0.85;
+      }
+      86% {
+        clip-path: inset(18% 0 58% 0);
+        transform: translate(-2px, 0);
+        opacity: 0.9;
+      }
+      87.5% {
+        clip-path: inset(0 0 100% 0);
+        transform: translate(0);
+        opacity: 0;
+      }
+      92.5% {
+        clip-path: inset(62% 0 14% 0);
+        transform: translate(2.5px, -1px);
+        opacity: 0.85;
+      }
+      94% {
+        clip-path: inset(0 0 100% 0);
+        transform: translate(0);
+        opacity: 0;
+      }
+    }
+
+    @keyframes radarGlitchBottom {
+      0%, 83%, 100% {
+        clip-path: inset(100% 0 0 0);
+        transform: translate(0);
+        opacity: 0;
+      }
+      84% {
+        clip-path: inset(58% 0 16% 0);
+        transform: translate(3.5px, 1px);
+        opacity: 0.9;
+      }
+      85.5% {
+        clip-path: inset(24% 0 52% 0);
+        transform: translate(-3px, -1px);
+        opacity: 0.85;
+      }
+      87% {
+        clip-path: inset(72% 0 8% 0);
+        transform: translate(2px, 0);
+        opacity: 0.9;
+      }
+      88.5% {
+        clip-path: inset(100% 0 0 0);
+        transform: translate(0);
+        opacity: 0;
+      }
+      93% {
+        clip-path: inset(30% 0 46% 0);
+        transform: translate(-2.5px, 1px);
+        opacity: 0.85;
+      }
+      94.5% {
+        clip-path: inset(100% 0 0 0);
+        transform: translate(0);
+        opacity: 0;
+      }
+    }
+
+    /* Subtler Glitch for Top-Left Header RADAR (Extra Subtle on Main Dashboard) */
+    .radar-glitch-subtle {
+      position: relative;
+      display: inline-block;
+    }
+
+    .radar-glitch-subtle::before,
+    .radar-glitch-subtle::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(135deg, #ffffff 15%, var(--radar-accent-text) 58%, var(--radar-secondary) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      opacity: 0.55;
+    }
+
+    .radar-glitch-subtle::before {
+      left: 1px;
+      text-shadow: -1px 0 var(--radar-accent);
+      animation: radarGlitchSubtleTop 7s infinite linear alternate-reverse;
+    }
+
+    .radar-glitch-subtle::after {
+      left: -1px;
+      text-shadow: 1px 0 var(--radar-secondary);
+      animation: radarGlitchSubtleBottom 7.8s infinite linear alternate-reverse;
+    }
+
+    body.is-main-page .radar-glitch-subtle::before,
+    body.is-main-page .radar-glitch-subtle::after {
+      opacity: 0.2;
+      animation-duration: 12s;
+    }
+
+    @keyframes radarGlitchSubtleTop {
+      0%, 93%, 100% {
+        clip-path: inset(0 0 100% 0);
+        transform: translate(0);
+      }
+      95% {
+        clip-path: inset(22% 0 54% 0);
+        transform: translate(-1px, 0);
+      }
+      98% {
+        clip-path: inset(58% 0 22% 0);
+        transform: translate(1px, 0);
+      }
+    }
+
+    @keyframes radarGlitchSubtleBottom {
+      0%, 94%, 100% {
+        clip-path: inset(100% 0 0 0);
+        transform: translate(0);
+      }
+      96% {
+        clip-path: inset(46% 0 28% 0);
+        transform: translate(1px, 0);
+      }
+      99% {
+        clip-path: inset(18% 0 60% 0);
+        transform: translate(-1px, 0);
+      }
+    }
+
+    /* ===================================================================== */
+    /* 5. RADAR SWEEP & VIEW ANIMATIONS                                      */
+    /* ===================================================================== */
+    @keyframes radarSweepRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .radar-sweep-arm {
+      transform-origin: 130px 130px;
+      animation: radarSweepRotate 4.6s linear infinite;
+    }
+
+    @keyframes radarBlipPulse {
+      0%, 100% { opacity: 0.28; transform: scale(0.88); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .radar-blip-active {
+      transform-origin: 176px 84px;
+      animation: radarBlipPulse 2.3s ease-in-out infinite;
+    }
+
+    .hero-flank-line-left {
+      background: linear-gradient(90deg, transparent 0%, var(--radar-accent) 100%);
+      opacity: 0.55;
+    }
+
+    .hero-flank-line-right {
+      background: linear-gradient(90deg, var(--radar-accent) 0%, transparent 100%);
+      opacity: 0.55;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-view-in {
+      animation: viewFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Futuristic Range Slider */
+    input[type="range"].radar-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--radar-border);
+      outline: none;
+    }
+
+    input[type="range"].radar-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--radar-accent);
+      border: 2px solid var(--radar-bg);
+      box-shadow: 0 0 14px var(--radar-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].radar-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    /* ===================================================================== */
+    /* 6. CREATORS TAB FUTURISTIC EFFECTS                                    */
+    /* ===================================================================== */
+    @keyframes creatorCardFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .creator-float-1 { animation: creatorCardFloat 4.8s ease-in-out infinite; }
+    .creator-float-2 { animation: creatorCardFloat 5.3s ease-in-out 0.6s infinite; }
+    .creator-float-3 { animation: creatorCardFloat 5.0s ease-in-out 1.2s infinite; }
+    .creator-float-4 { animation: creatorCardFloat 5.5s ease-in-out 1.8s infinite; }
+
+    .creator-frame-wrap {
+      transition: filter 0.3s ease;
+    }
+
+    .creator-frame-wrap:hover {
+      filter: drop-shadow(0 0 18px var(--radar-glow));
+    }
+
+    .creator-aura {
+      background: radial-gradient(circle, var(--radar-glow) 0%, transparent 72%);
+      opacity: 0.4;
+      transform: scale(0.95);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .creator-frame-wrap:hover .creator-aura {
+      opacity: 0.85;
+      transform: scale(1.08);
+    }
+
+    .creator-orbit-ring {
+      border: 1px dashed var(--radar-accent);
+      opacity: 0.32;
+      animation: radarSweepRotate 22s linear infinite;
+    }
+
+    .creator-frame-wrap:hover .creator-orbit-ring {
+      opacity: 0.8;
+      animation-duration: 10s;
+    }
+
+    .creator-hud-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--radar-accent);
+      transition: width 0.25s ease, height 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+      opacity: 0.78;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .creator-frame-wrap:hover .creator-hud-corner {
+      width: 24px;
+      height: 24px;
+      opacity: 1;
+    }
+
+    .creator-frame-wrap:hover .hud-tl { transform: translate(-5px, -5px); }
+    .creator-frame-wrap:hover .hud-tr { transform: translate(5px, -5px); }
+    .creator-frame-wrap:hover .hud-bl { transform: translate(-5px, 5px); }
+    .creator-frame-wrap:hover .hud-br { transform: translate(5px, 5px); }
+
+    .creator-sheen {
+      background: linear-gradient(
+        115deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.24) 50%,
+        transparent 70%
+      );
+      transform: translateX(-120%);
+      transition: transform 0.65s ease;
+    }
+
+    .creator-frame-wrap:hover .creator-sheen {
+      transform: translateX(120%);
+    }
+
+    @keyframes titleGlowPulse {
+      0%, 100% { text-shadow: 0 0 18px var(--radar-glow); }
+      50% { text-shadow: 0 0 32px var(--radar-glow), 0 0 10px var(--radar-accent); }
+    }
+
+    .creators-title-glow {
+      animation: titleGlowPulse 3.8s ease-in-out infinite;
+    }
+
+    /* Plain Radar Vertex Point Hover */
+    .radar-point-group .radar-point-core {
+      transition: fill 0.18s ease, stroke 0.18s ease;
+    }
+
+    .radar-point-group:hover .radar-point-core {
+      fill: #ffffff;
+      stroke: var(--widget-3-accent, var(--radar-accent));
+    }
+
+    /* Shimmer Effect for Footer "Get to know us!" Hover Text */
+    @keyframes textShimmerSlide {
+      0% { background-position: -180% center; }
+      100% { background-position: 180% center; }
+    }
+
+    .footer-shimmer-text {
+      background: linear-gradient(
+        110deg,
+        var(--radar-accent-text) 20%,
+        #ffffff 48%,
+        var(--radar-secondary) 75%,
+        var(--radar-accent-text) 95%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textShimmerSlide 2.2s linear infinite;
+    }
+
+    /* Custom Scrollbar for Spreadsheet */
+    .radar-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .radar-scroll::-webkit-scrollbar-track {
+      background: var(--radar-bg);
+    }
+    .radar-scroll::-webkit-scrollbar-thumb {
+      background: var(--radar-border);
+      border-radius: 4px;
+    }
+    .radar-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--radar-accent);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="is-viewport-locked flex flex-col min-h-screen selection:bg-radar-accent selection:text-radar-accentFg">
+
+  <!-- Circular Radar Signal Cursor (Matches Paired Right-Side Radar Accent Color) -->
+  <div id="tactical-cursor" aria-hidden="true" style="filter: drop-shadow(0 0 6px var(--widget-3-glow, var(--radar-glow)));">
+    <svg viewBox="0 0 32 32" class="w-full h-full overflow-visible" fill="none">
+      <circle cx="16" cy="16" r="11" stroke="var(--widget-3-accent, var(--radar-accent))" stroke-width="1.2" class="cursor-radar-wave" />
+      <circle cx="16" cy="16" r="9.5" stroke="var(--widget-3-accent, var(--radar-accent))" stroke-width="1.2" stroke-opacity="0.55" fill="var(--widget-3-accent, var(--radar-accent))" fill-opacity="0.06" />
+      <circle cx="16" cy="16" r="2.4" fill="var(--widget-3-accent, var(--radar-accent))" />
+    </svg>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-16 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- PERSISTENT HEADER                                                     -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 shrink-0 bg-radar-surface/85 backdrop-blur-md border-b border-radar-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      
+      <!-- Top-Left RADAR Logo -> Always Navigates to Homepage -->
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none text-left shrink-0">
+        <svg class="w-8 h-8 shrink-0 transition-transform duration-200 group-hover:scale-105" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hdrRimGrad" x1="60" y1="4" x2="60" y2="102" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF066"/>
+              <stop offset="50%" stop-color="#FFD000"/>
+              <stop offset="100%" stop-color="#D99B00"/>
+            </linearGradient>
+            <linearGradient id="hdrInnerGrad" x1="60" y1="22" x2="60" y2="88" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFE838"/>
+              <stop offset="100%" stop-color="#F5B800"/>
+            </linearGradient>
+            <clipPath id="hdrGlossClip">
+              <path d="M56.8 24.5C58.2 22 61.8 22 63.2 24.5L95.5 80.2C96.9 82.7 95.1 85.8 92.2 85.8H27.8C24.9 85.8 23.1 82.7 24.5 80.2L56.8 24.5Z"/>
+            </clipPath>
+          </defs>
+          <path d="M51.5 9.5C55.3 3 64.7 3 68.5 9.5L112.5 85.5C116.3 92 111.6 100.2 104 100.2H16C8.4 100.2 3.7 92 7.5 85.5L51.5 9.5Z" fill="url(#hdrRimGrad)"/>
+          <path d="M54.2 16.5C56.8 12 63.2 12 65.8 16.5L104.2 82.8C106.8 87.3 103.5 93 98.4 93H21.6C16.5 93 13.2 87.3 15.8 82.8L54.2 16.5Z" fill="#0B0B0D"/>
+          <path d="M56.8 24.5C58.2 22 61.8 22 63.2 24.5L95.5 80.2C96.9 82.7 95.1 85.8 92.2 85.8H27.8C24.9 85.8 23.1 82.7 24.5 80.2L56.8 24.5Z" fill="url(#hdrInnerGrad)"/>
+          <rect x="56.5" y="34" width="7" height="17" rx="3.5" fill="#18181B"/>
+          <circle cx="60" cy="56.2" r="3.6" fill="#18181B"/>
+          <path d="M35 64.5L39.5 63.2V78.8L58.5 82.5V84.3L35 79.8V64.5Z" fill="#09090B"/>
+          <path d="M85 64.5L80.5 63.2V78.8L61.5 82.5V84.3L85 79.8V64.5Z" fill="#09090B"/>
+          <path d="M41.5 61.5C47.5 61.5 54.5 63.2 59 66.2V80.8C54.5 78.2 47.5 76.8 41.5 76.8V61.5Z" fill="#09090B"/>
+          <path d="M78.5 61.5C72.5 61.5 65.5 63.2 61 66.2V80.8C65.5 78.2 72.5 76.8 78.5 76.8V61.5Z" fill="#09090B"/>
+          <path d="M18 18H102V54C78 63 42 63 18 54V18Z" fill="white" fill-opacity="0.28" clip-path="url(#hdrGlossClip)"/>
+        </svg>
+
+        <span data-text="RADAR" class="radar-glitch-subtle radar-title-gradient font-brand font-bold tracking-wider text-lg sm:text-xl leading-none">RADAR</span>
+      </button>
+
+      <!-- Header Right Actions: 5 Dark Themes + Auth -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div class="flex items-center gap-1 bg-radar-bg/80 border border-radar-border rounded-xl p-1" role="group" aria-label="Tema Warna">
+          <button type="button" onclick="setTheme('radar-gold')" data-theme-btn="radar-gold" title="Kuning" class="w-6 h-6 rounded-lg flex items-center justify-center border border-transparent">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#facc15]"></span>
+          </button>
+          <button type="button" onclick="setTheme('radar-violet')" data-theme-btn="radar-violet" title="Ungu" class="w-6 h-6 rounded-lg flex items-center justify-center border border-transparent">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#a855f7]"></span>
+          </button>
+          <button type="button" onclick="setTheme('radar-cyan')" data-theme-btn="radar-cyan" title="Biru" class="w-6 h-6 rounded-lg flex items-center justify-center border border-transparent">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#22d3ee]"></span>
+          </button>
+          <button type="button" onclick="setTheme('radar-emerald')" data-theme-btn="radar-emerald" title="Hijau" class="w-6 h-6 rounded-lg flex items-center justify-center border border-transparent">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#10b981]"></span>
+          </button>
+          <button type="button" onclick="setTheme('radar-crimson')" data-theme-btn="radar-crimson" title="Pink" class="w-6 h-6 rounded-lg flex items-center justify-center border border-transparent">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#ec4899]"></span>
+          </button>
+        </div>
+
+        <button
+          id="header-login-btn"
+          type="button"
+          onclick="navigateTo('auth')"
+          class="radar-btn-gradient px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"
+        >
+          <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+          <span>Masuk</span>
+        </button>
+
+        <button
+          id="header-dashboard-btn"
+          type="button"
+          onclick="navigateTo('dashboard')"
+          class="hidden radar-btn-clean px-3 py-2 rounded-xl text-xs font-semibold bg-radar-elevated/80 text-radar-text border border-radar-border flex items-center gap-1.5"
+        >
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-radar-accentText"></i>
+          <span class="hidden sm:inline">Dasbor</span>
+        </button>
+
+        <button
+          id="header-logout-btn"
+          type="button"
+          onclick="logoutAccount()"
+          class="hidden radar-btn-clean px-3 py-2 rounded-xl text-xs font-semibold bg-radar-elevated/80 hover:bg-radar-danger/15 text-radar-muted hover:text-radar-danger border border-radar-border flex items-center gap-1.5"
+          title="Keluar Akun"
+        >
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Keluar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN APPLICATION CONTAINER                                            -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 flex flex-col">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: HOMEPAGE WITH CENTERED ANIMATED RADAR                       -->
+    <!-- =================================================================== -->
+    <section id="view-home" class="animate-view-in max-w-4xl w-full h-full mx-auto px-4 sm:px-6 py-3 sm:py-5 flex-1 flex flex-col items-center justify-center text-center">
+      <!-- Centered Radar Circle & Golden RADAR Triangle Emblem -->
+      <div class="relative w-52 h-52 sm:w-64 sm:h-64 md:w-[268px] md:h-[268px] max-w-[34vh] max-h-[34vh] flex items-center justify-center mb-3 sm:mb-4 shrink-0">
+        <svg viewBox="0 0 260 260" class="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="radarSweepGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="var(--radar-accent)" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="var(--radar-accent)" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="heroRimGrad" x1="60" y1="4" x2="60" y2="102" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF066"/>
+              <stop offset="50%" stop-color="#FFD000"/>
+              <stop offset="100%" stop-color="#D99B00"/>
+            </linearGradient>
+            <linearGradient id="heroInnerGrad" x1="60" y1="22" x2="60" y2="88" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFE838"/>
+              <stop offset="100%" stop-color="#F5B800"/>
+            </linearGradient>
+            <clipPath id="heroGlossClip">
+              <path d="M56.8 24.5C58.2 22 61.8 22 63.2 24.5L95.5 80.2C96.9 82.7 95.1 85.8 92.2 85.8H27.8C24.9 85.8 23.1 82.7 24.5 80.2L56.8 24.5Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- Outer Dotted Orbit & Concentric Rings -->
+          <circle cx="130" cy="130" r="118" stroke="var(--radar-accent)" stroke-opacity="0.45" stroke-width="1.4" stroke-dasharray="2 5" />
+          <circle cx="130" cy="130" r="112" stroke="var(--radar-accent)" stroke-opacity="0.22" stroke-width="1" />
+          <circle cx="130" cy="130" r="82" stroke="var(--radar-border)" stroke-width="1" stroke-dasharray="3 4" />
+          <circle cx="130" cy="130" r="52" stroke="var(--radar-border)" stroke-width="1" />
+
+          <!-- Cardinal Crosshair Axes & Ticks -->
+          <line x1="130" y1="12" x2="130" y2="248" stroke="var(--radar-border)" stroke-width="1.2" />
+          <line x1="12" y1="130" x2="248" y2="130" stroke="var(--radar-border)" stroke-width="1.2" />
+          <line x1="130" y1="8" x2="130" y2="20" stroke="var(--radar-accent)" stroke-width="2.4" stroke-linecap="round" />
+          <line x1="130" y1="240" x2="130" y2="252" stroke="var(--radar-accent)" stroke-width="2.4" stroke-linecap="round" />
+          <line x1="8" y1="130" x2="20" y2="130" stroke="var(--radar-accent)" stroke-width="2.4" stroke-linecap="round" />
+          <line x1="240" y1="130" x2="252" y2="130" stroke="var(--radar-accent)" stroke-width="2.4" stroke-linecap="round" />
+
+          <!-- Rotating Radar Sweep Sector & Beam -->
+          <g class="radar-sweep-arm">
+            <path d="M130 130 L130 18 A112 112 0 0 1 209 51 Z" fill="url(#radarSweepGrad)" />
+            <line x1="130" y1="130" x2="130" y2="18" stroke="var(--radar-accent)" stroke-width="2" stroke-linecap="round" />
+          </g>
+
+          <!-- Radar Blips -->
+          <g class="radar-blip-active">
+            <circle cx="176" cy="84" r="9" stroke="var(--radar-accent)" stroke-opacity="0.45" stroke-width="1.2" />
+            <circle cx="176" cy="84" r="3.6" fill="var(--radar-accent)" />
+          </g>
+          <circle cx="88" cy="172" r="3.4" fill="var(--radar-accent)" fill-opacity="0.45" />
+
+          <!-- Center RADAR Triangle Emblem -->
+          <g transform="translate(80.8, 84.5) scale(0.82)">
+            <path d="M51.5 9.5C55.3 3 64.7 3 68.5 9.5L112.5 85.5C116.3 92 111.6 100.2 104 100.2H16C8.4 100.2 3.7 92 7.5 85.5L51.5 9.5Z" fill="url(#heroRimGrad)"/>
+            <path d="M54.2 16.5C56.8 12 63.2 12 65.8 16.5L104.2 82.8C106.8 87.3 103.5 93 98.4 93H21.6C16.5 93 13.2 87.3 15.8 82.8L54.2 16.5Z" fill="#0B0B0D"/>
+            <path d="M56.8 24.5C58.2 22 61.8 22 63.2 24.5L95.5 80.2C96.9 82.7 95.1 85.8 92.2 85.8H27.8C24.9 85.8 23.1 82.7 24.5 80.2L56.8 24.5Z" fill="url(#heroInnerGrad)"/>
+            <rect x="56.5" y="34" width="7" height="17" rx="3.5" fill="#18181B"/>
+            <circle cx="60" cy="56.2" r="3.6" fill="#18181B"/>
+            <path d="M35 64.5L39.5 63.2V78.8L58.5 82.5V84.3L35 79.8V64.5Z" fill="#09090B"/>
+            <path d="M85 64.5L80.5 63.2V78.8L61.5 82.5V84.3L85 79.8V64.5Z" fill="#09090B"/>
+            <path d="M41.5 61.5C47.5 61.5 54.5 63.2 59 66.2V80.8C54.5 78.2 47.5 76.8 41.5 76.8V61.5Z" fill="#09090B"/>
+            <path d="M78.5 61.5C72.5 61.5 65.5 63.2 61 66.2V80.8C65.5 78.2 72.5 76.8 78.5 76.8V61.5Z" fill="#09090B"/>
+            <path d="M18 18H102V54C78 63 42 63 18 54V18Z" fill="white" fill-opacity="0.28" clip-path="url(#heroGlossClip)"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Large RADAR Wordmark (Bruno Ace SC + Gradient + Glitch) -->
+      <h1 data-text="RADAR" class="radar-glitch radar-title-gradient font-brand text-4xl sm:text-5xl md:text-6xl font-bold tracking-[0.14em] leading-none">
+        RADAR
+      </h1>
+
+      <!-- Subtitle with Flanking Accent Lines -->
+      <div class="flex items-center justify-center gap-4 w-full max-w-md mt-2.5 sm:mt-3 mb-5 sm:mb-6">
+        <span class="hero-flank-line-left h-px flex-1"></span>
+        <p class="text-xs sm:text-sm font-medium tracking-wide text-radar-muted shrink-0">
+          Navigasi Pintar untuk Hasil Belajar
+        </p>
+        <span class="hero-flank-line-right h-px flex-1"></span>
+      </div>
+
+      <!-- Primary Masuk CTA -->
+      <button
+        type="button"
+        onclick="handleHeroStart()"
+        class="radar-btn-gradient px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm inline-flex items-center gap-2"
+      >
+        <span id="hero-cta-label">Masuk</span>
+        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+      </button>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: LOGIN PAGE (DARK MODE INPUTS WITHOUT PLACEHOLDERS)         -->
+    <!-- =================================================================== -->
+    <section id="view-auth" class="hidden animate-view-in max-w-md w-full h-full mx-auto px-4 py-2 sm:py-4 flex-1 flex flex-col justify-center">
+      <div class="radar-card rounded-3xl p-5 sm:p-6 border border-radar-border">
+        <button type="button" onclick="navigateTo('home')" class="text-xs text-radar-muted hover:text-radar-text flex items-center gap-1.5 mb-3 transition-colors">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>Kembali</span>
+        </button>
+
+        <!-- Login Header -->
+        <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-radar-border">
+          <div class="flex items-center gap-3">
+            <svg class="w-9 h-9 sm:w-10 sm:h-10 shrink-0" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M51.5 9.5C55.3 3 64.7 3 68.5 9.5L112.5 85.5C116.3 92 111.6 100.2 104 100.2H16C8.4 100.2 3.7 92 7.5 85.5L51.5 9.5Z" fill="#FFD000"/>
+              <path d="M54.2 16.5C56.8 12 63.2 12 65.8 16.5L104.2 82.8C106.8 87.3 103.5 93 98.4 93H21.6C16.5 93 13.2 87.3 15.8 82.8L54.2 16.5Z" fill="#0B0B0D"/>
+              <path d="M56.8 24.5C58.2 22 61.8 22 63.2 24.5L95.5 80.2C96.9 82.7 95.1 85.8 92.2 85.8H27.8C24.9 85.8 23.1 82.7 24.5 80.2L56.8 24.5Z" fill="#FFE838"/>
+              <rect x="56.5" y="34" width="7" height="17" rx="3.5" fill="#18181B"/>
+              <circle cx="60" cy="56.2" r="3.6" fill="#18181B"/>
+              <path d="M35 64.5L39.5 63.2V78.8L58.5 82.5V84.3L35 79.8V64.5Z" fill="#09090B"/>
+              <path d="M85 64.5L80.5 63.2V78.8L61.5 82.5V84.3L85 79.8V64.5Z" fill="#09090B"/>
+              <path d="M41.5 61.5C47.5 61.5 54.5 63.2 59 66.2V80.8C54.5 78.2 47.5 76.8 41.5 76.8V61.5Z" fill="#09090B"/>
+              <path d="M78.5 61.5C72.5 61.5 65.5 63.2 61 66.2V80.8C65.5 78.2 72.5 76.8 78.5 76.8V61.5Z" fill="#09090B"/>
+            </svg>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-radar-text leading-tight">Masuk</h2>
+              <p class="text-[11px] text-radar-muted mt-0.5">@bpkpenabur.sch.id</p>
+            </div>
+          </div>
+          <div class="w-8 h-8 rounded-xl bg-radar-bg border border-radar-border flex items-center justify-center text-radar-accentText">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <form onsubmit="handleAuthSubmit(event)" autocomplete="off" class="space-y-3">
+          <!-- Field 1: Email PENABUR -->
+          <div>
+            <label for="auth-email" class="flex items-center gap-2 text-xs font-semibold text-radar-text mb-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5 text-radar-accentText"></i>
+              <span>Email PENABUR</span>
+            </label>
+            <input
+              type="email"
+              id="auth-email"
+              autocomplete="off"
+              required
+              style="background-color: var(--radar-bg); color: var(--radar-text);"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-radar-bg border border-radar-border focus:border-radar-accent text-sm text-radar-text outline-none"
+            />
+          </div>
+
+          <!-- Field 2: Username -->
+          <div>
+            <label for="auth-username" class="flex items-center gap-2 text-xs font-semibold text-radar-text mb-1.5">
+              <i data-lucide="user" class="w-3.5 h-3.5 text-radar-accentText"></i>
+              <span>Username</span>
+            </label>
+            <input
+              type="text"
+              id="auth-username"
+              autocomplete="off"
+              required
+              style="background-color: var(--radar-bg); color: var(--radar-text);"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-radar-bg border border-radar-border focus:border-radar-accent text-sm text-radar-text outline-none"
+            />
+          </div>
+
+          <!-- Field 3: Password with Eye Toggle -->
+          <div>
+            <label for="auth-password" class="flex items-center gap-2 text-xs font-semibold text-radar-text mb-1.5">
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-radar-accentText"></i>
+              <span>Password</span>
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="auth-password"
+                autocomplete="new-password"
+                required
+                style="background-color: var(--radar-bg); color: var(--radar-text);"
+                class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-radar-bg border border-radar-border focus:border-radar-accent text-sm text-radar-text outline-none"
+              />
+              <button
+                type="button"
+                onclick="togglePasswordVisibility()"
+                aria-label="Tampilkan atau sembunyikan password"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-radar-muted hover:text-radar-text transition-colors p-1"
+              >
+                <i id="auth-password-eye" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="radar-btn-gradient w-full py-2.5 sm:py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 mt-2">
+            <span id="auth-submit-label">Masuk</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <div class="mt-3.5 pt-3 border-t border-radar-border flex items-center justify-between text-xs text-radar-muted">
+          <span>Gunakan email @bpkpenabur.sch.id</span>
+          <button type="button" onclick="fillDemoAccount()" class="text-radar-accentText hover:underline font-semibold">
+            Isi Akun Demo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: MAIN DASHBOARD                                              -->
+    <!-- =================================================================== -->
+    <section id="view-dashboard" class="hidden animate-view-in max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- Student Identity & KPI Top Bar -->
+      <div class="radar-card widget-hero-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5 sm:gap-4">
+          <!-- Avatar Monogram (Outline When Empty + Centered Camera Overlay on Hover) -->
+          <div class="relative group shrink-0">
+            <div id="dash-avatar-box" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-radar-accent text-radar-accentFg border border-white/40 ring-2 ring-radar-accent/70 ring-offset-2 ring-offset-radar-surface font-bold text-xl flex items-center justify-center overflow-hidden shadow-[0_0_20px_-4px_var(--radar-glow)]">
+              <span id="dash-avatar-initial">S</span>
+              <img id="dash-avatar-img" src="" alt="Foto Profil" class="hidden w-full h-full object-cover" />
+            </div>
+            <label
+              id="avatar-hover-label"
+              for="avatar-upload-input"
+              title="Ganti Foto Profil"
+              class="opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-200 absolute inset-0 rounded-2xl bg-black/60 backdrop-blur-[2px] flex items-center justify-center text-white cursor-pointer"
+            >
+              <i data-lucide="camera" class="w-5 h-5"></i>
+            </label>
+            <input type="file" id="avatar-upload-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="dash-student-name" class="text-lg sm:text-xl font-bold text-radar-text">Siswa PENABUR</h2>
+              <i data-lucide="key-round" class="w-3.5 h-3.5 text-radar-muted"></i>
+
+              <!-- Compact Class Pill (Tight Spacing Beside X- / XI-) -->
+              <div id="dash-class-pill" class="hidden inline-flex items-center gap-0 px-2 py-0.5 rounded-lg bg-radar-bg/90 border border-radar-border text-xs font-mono font-bold text-radar-text">
+                <span id="dash-grade-prefix">XI</span>
+                <span>-</span>
+                <input
+                  type="text"
+                  id="dash-class-section"
+                  maxlength="3"
+                  value="5"
+                  oninput="updateClassSection(this.value)"
+                  aria-label="Nomor Kelas"
+                  style="width: 1.35ch;"
+                  class="bg-transparent border-b border-radar-accent/60 text-center text-radar-text focus:outline-none p-0"
+                />
+              </div>
+
+              <!-- Mid Sem Pill (Shown Only After Rapor Scan, Reflects Most Recent Report) -->
+              <span id="dash-semester-badge" class="hidden px-2.5 py-0.5 rounded-lg bg-radar-accent/15 border border-radar-accent/45 text-xs font-bold text-radar-accentText">
+                Mid Sem 1
+              </span>
+            </div>
+            <p id="dash-student-email" class="text-xs text-radar-muted mt-1">siswa@bpkpenabur.sch.id</p>
+          </div>
+        </div>
+
+        <!-- Right Cards: TUTORIAL Button + RATA-RATA + TARGET NILAI (Gradient Box) -->
+        <div class="flex flex-wrap items-stretch gap-2.5 sm:gap-3">
+          <button
+            type="button"
+            onclick="openTutorialModal('steps')"
+            class="radar-btn-clean px-4 py-2 rounded-xl bg-radar-elevated/80 border border-radar-border flex flex-col items-center justify-center gap-1 min-w-[84px]"
+          >
+            <i data-lucide="help-circle" class="w-4 h-4 text-radar-accentText"></i>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-radar-muted">TUTORIAL</span>
+          </button>
+
+          <div class="px-4 py-2 rounded-xl bg-radar-bg/80 border border-radar-border flex flex-col items-center justify-center min-w-[122px]">
+            <p id="kpi-current-label" class="text-[10px] font-bold uppercase tracking-wider text-radar-muted">RATA-RATA</p>
+            <p id="kpi-current-avg" class="text-xl sm:text-2xl font-mono font-bold text-radar-text mt-0.5">—</p>
+          </div>
+
+          <div class="radar-target-gradient-box px-4 py-2 rounded-xl flex flex-col items-center justify-center min-w-[128px]">
+            <div class="relative z-10 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-radar-accentText">
+              <i data-lucide="target" class="w-3 h-3"></i>
+              <span>TARGET NILAI</span>
+            </div>
+            <p id="kpi-target-avg" class="relative z-10 text-xl sm:text-2xl font-mono font-bold text-radar-text mt-0.5">75.00</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 3-Column Bento Grid: Pindai Rapor | Target Rata-Rata Akhir | Diagram Radar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- 1. Pindai Rapor (4 cols) -->
+        <div class="lg:col-span-4 radar-card widget-scan-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="scan" class="w-4 h-4" style="color: var(--widget-1-accent-text);"></i>
+            <h3 class="font-semibold text-base text-radar-text">Pindai Rapor</h3>
+          </div>
+
+          <div
+            id="rapor-dropzone"
+            onclick="handleDropzoneClick(event)"
+            ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)"
+            ondrop="handleDrop(event)"
+            class="border border-dashed border-radar-border hover:border-radar-accent rounded-2xl p-5 text-center cursor-pointer transition-all bg-radar-bg/60 flex-1 flex flex-col items-center justify-center min-h-[168px]"
+          >
+            <input type="file" id="rapor-file-input" accept="image/*" multiple class="hidden" onchange="handleRaporUpload(event)" />
+
+            <div id="rapor-idle-state" class="space-y-2">
+              <div class="w-11 h-11 rounded-2xl bg-radar-elevated border border-radar-border mx-auto flex items-center justify-center" style="color: var(--widget-1-accent-text);">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              </div>
+              <p class="text-xs font-semibold text-radar-text">Unggah 1–4 Foto Rapor Tengah Semester</p>
+              <p class="text-[11px] text-radar-muted">Klik atau seret gambar rapor ke area ini</p>
+            </div>
+
+            <div id="rapor-loading-state" class="hidden flex flex-col items-center justify-center gap-2.5">
+              <div class="rapor-spinner w-8 h-8 rounded-full border-2 border-radar-border" style="border-top-color: var(--widget-1-accent, var(--radar-accent));"></div>
+              <p id="rapor-loading-text" class="text-xs font-semibold" style="color: var(--widget-1-accent-text);">Memindai nilai rapor...</p>
+            </div>
+
+            <div id="rapor-preview-state" class="hidden w-full">
+              <div id="rapor-thumbnails-grid" class="flex items-center justify-center gap-2.5 flex-wrap"></div>
+            </div>
+          </div>
+
+          <!-- Salin Tabel CTA -->
+          <button
+            type="button"
+            onclick="copySpreadsheetToClipboard()"
+            class="radar-btn-gradient w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2"
+          >
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Salin Tabel</span>
+          </button>
+        </div>
+
+        <!-- 2. Target Rata-Rata Akhir (4 cols with Gradient Box) -->
+        <div class="lg:col-span-4 radar-card widget-target-card rounded-2xl p-5 flex flex-col justify-between gap-6">
+          <div class="radar-target-gradient-box rounded-2xl p-5 flex items-center justify-between gap-3">
+            <div class="relative z-10">
+              <div class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--widget-2-accent-text);">
+                <i data-lucide="target" class="w-3.5 h-3.5"></i>
+                <span>TARGET NILAI</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-radar-text">Target Rata-Rata Akhir</h3>
+            </div>
+            <div class="relative z-10 text-right">
+              <span id="target-avg-display" class="text-3xl sm:text-4xl font-mono font-bold text-radar-text">75.00</span>
+            </div>
+          </div>
+
+          <div class="px-1 pb-2 my-auto">
+            <input
+              type="range"
+              id="target-avg-slider"
+              min="75"
+              max="99"
+              step="0.25"
+              value="75.00"
+              oninput="updateTargetAverage(this.value)"
+              class="radar-slider"
+            />
+            <div class="flex justify-between text-[11px] font-semibold font-mono text-radar-muted mt-3">
+              <span>75</span>
+              <span>82</span>
+              <span>88</span>
+              <span>94</span>
+              <span>99</span>
+            </div>
+          </div>
+        </div>
+        <!-- 3. Diagram Radar (4 cols: Interactive Multi-Axis Chart + Bottom Hover Distance Readout) -->
+        <div class="lg:col-span-4 radar-card widget-radar-card rounded-2xl p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="radar" class="w-4 h-4" style="color: var(--widget-3-accent-text);"></i>
+              <h3 class="font-semibold text-base text-radar-text">Diagram Radar</h3>
+            </div>
+            <div id="radar-legend-pills" class="hidden flex items-center gap-2.5 text-[10px] font-semibold">
+              <span class="inline-flex items-center gap-1" style="color: var(--widget-3-accent-text);">
+                <span class="w-2 h-2 rounded-full" style="background-color: var(--widget-3-accent);"></span>
+                <span>Rapor</span>
+              </span>
+              <span class="inline-flex items-center gap-1 text-radar-muted">
+                <span class="w-2 h-2 rounded-full border border-dashed border-radar-text"></span>
+                <span>Target</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Interactive Subject Polygon Radar SVG -->
+          <div class="flex items-center justify-center my-auto pt-1">
+            <svg id="radar-svg" viewBox="0 0 280 222" class="w-full max-w-[300px] h-auto overflow-visible"></svg>
+          </div>
+
+          <!-- Hover Subject Distance Readout (Placed Below Radar Chart) -->
+          <div class="min-h-[28px] flex items-center justify-center pt-1">
+            <div
+              id="radar-hover-tooltip"
+              class="px-3 py-1 rounded-lg bg-radar-bg/85 border border-radar-border text-[11px] font-medium text-radar-muted inline-flex items-center gap-1.5 transition-all duration-150"
+            >
+              <i data-lucide="mouse-pointer-click" class="w-3 h-3" style="color: var(--widget-3-accent-text);"></i>
+              <span>Hover titik pada radar untuk lihat jarak ke target</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Spreadsheet Nilai Mid Semester -->
+      <div class="radar-card widget-sheet-card rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <i data-lucide="table-2" class="w-5 h-5 text-radar-accentText"></i>
+              <h3 id="spreadsheet-title" class="text-lg sm:text-xl font-bold text-radar-text">Spreadsheet Nilai Mid Semester</h3>
+              <span id="spreadsheet-readonly-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-radar-bg/90 border border-radar-border text-[11px] font-semibold text-radar-muted">
+                <i data-lucide="lock" class="w-3 h-3 text-radar-accentText"></i>
+                <span>Arsip • Hanya Lihat</span>
+              </span>
+            </div>
+            <p id="spreadsheet-desc" class="hidden text-xs text-radar-muted mt-1">
+              Klik langsung pada sel nilai di tabel untuk mengedit jika terdapat ketidaksesuaian dengan foto rapor asli.
+            </p>
+          </div>
+
+          <div id="spreadsheet-toolbar" class="hidden flex-wrap items-center gap-2">
+            <div class="inline-flex items-center bg-radar-bg/85 border border-radar-border rounded-xl p-1 text-xs">
+              <button type="button" id="filter-all-btn" onclick="setSheetViewMode('all')" class="px-2.5 py-1 rounded-lg font-bold bg-radar-accent text-radar-accentFg border border-white/25">Semua</button>
+              <button type="button" id="filter-tp12-btn" onclick="setSheetViewMode('tp12')" class="px-2.5 py-1 rounded-lg font-semibold text-radar-muted hover:text-radar-text">TP 1–2</button>
+              <button type="button" id="filter-tp34-btn" onclick="setSheetViewMode('tp34')" class="px-2.5 py-1 rounded-lg font-semibold text-radar-muted hover:text-radar-text">TP 3–4</button>
+              <button type="button" id="filter-ringkasan-btn" onclick="setSheetViewMode('ringkasan')" class="px-2.5 py-1 rounded-lg font-semibold text-radar-muted hover:text-radar-text">Ringkasan</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Separate Tabs When Multiple Report Cards Are Uploaded (Located Exclusively Here) -->
+        <div id="spreadsheet-report-tabs" class="hidden flex flex-wrap items-center gap-2 border-b border-radar-border pb-3 mt-4"></div>
+
+        <!-- Interactive Spreadsheet Table -->
+        <div id="spreadsheet-container" class="hidden overflow-x-auto radar-scroll rounded-xl border border-radar-border mt-4">
+          <table class="w-full border-collapse text-left text-xs whitespace-nowrap">
+            <thead id="grade-table-head"></thead>
+            <tbody id="grade-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Semester 1 - 4 Trend Chart -->
+      <div class="radar-card widget-trend-card rounded-2xl p-4 sm:p-6">
+        <div class="flex items-start sm:items-center gap-2.5">
+          <svg class="w-5 h-5 shrink-0 mt-0.5 sm:mt-0" style="color: var(--widget-5-accent-text);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18" />
+            <path d="M7 15l4-4 3 3 6-7" />
+            <circle cx="7" cy="15" r="1.5" fill="currentColor" />
+            <circle cx="11" cy="11" r="1.5" fill="currentColor" />
+            <circle cx="14" cy="14" r="1.5" fill="currentColor" />
+            <circle cx="20" cy="7" r="1.5" fill="currentColor" />
+          </svg>
+          <div>
+            <h3 class="text-lg font-bold text-radar-text">Grafik Tren Rata-Rata Nilai</h3>
+            <p id="trend-subtitle" class="hidden text-xs text-radar-muted mt-0.5">Perkembangan rata-rata nilai antarsemester dari rapor yang telah dipindai.</p>
+          </div>
+        </div>
+
+        <div id="trend-chart-container" class="hidden w-full overflow-x-auto mt-4">
+          <svg id="trend-svg" viewBox="0 0 760 210" class="w-full min-w-[520px] h-auto"></svg>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: CREATORS XI-5 (YELLOW SUBMARINE)                            -->
+    <!-- =================================================================== -->
+    <section id="view-creators" class="hidden animate-view-in w-full h-full px-4 sm:px-8 py-2 sm:py-4 relative overflow-hidden flex-1 flex flex-col justify-center">
+      <div class="max-w-4xl w-full mx-auto relative z-10 flex flex-col justify-center">
+        <!-- Top Bar with Back Button -->
+        <div class="flex items-center justify-between mb-2 sm:mb-4">
+          <button type="button" onclick="navigateBackFromCreators()" class="radar-btn-clean font-iceland text-base sm:text-lg px-3.5 py-1 sm:py-1.5 rounded-xl bg-radar-elevated/80 border border-radar-border text-radar-text inline-flex items-center gap-2">
+            <i data-lucide="arrow-left" class="w-4 h-4 text-radar-accentText"></i>
+            <span>Kembali</span>
+          </button>
+        </div>
+
+        <!-- Centered Title Hierarchy: CREATORS > XI-5 > YELLOW SUBMARINE -->
+        <div class="text-center mb-4 sm:mb-7 space-y-0.5 sm:space-y-1">
+          <h2 class="creators-title-glow font-brand text-2xl sm:text-4xl font-bold tracking-wider text-radar-text leading-tight">
+            CREATORS
+          </h2>
+          <p class="font-brand text-base sm:text-xl font-bold tracking-widest text-radar-accentText leading-tight">
+            XI-5
+          </p>
+          <div class="flex items-center justify-center gap-3 sm:gap-4 w-full max-w-xs sm:max-w-sm mx-auto pt-0.5">
+            <span class="hero-flank-line-left h-px flex-1"></span>
+            <p class="font-iceland text-xs sm:text-sm tracking-[0.28em] text-radar-muted uppercase shrink-0">
+              YELLOW SUBMARINE
+            </p>
+            <span class="hero-flank-line-right h-px flex-1"></span>
+          </div>
+        </div>
+
+        <!-- 4 Symmetrical Creator Frames (Left to Right: Jeshlyn, Giselle, Maria, Raquel) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 md:gap-7 justify-items-center items-start">
+          
+          <!-- 1. Jeshlyn -->
+          <div class="creator-float-1 flex flex-col items-center w-full max-w-[154px]">
+            <div class="creator-frame-wrap relative w-24 sm:w-32 md:w-[146px] aspect-[3/4] flex items-center justify-center">
+              <div class="creator-aura absolute -inset-2.5 rounded-3xl pointer-events-none"></div>
+              <div class="creator-orbit-ring absolute -inset-2 rounded-3xl pointer-events-none"></div>
+              <span class="creator-hud-corner hud-tl top-0 left-0 border-t-2 border-l-2 rounded-tl-xl"></span>
+              <span class="creator-hud-corner hud-tr top-0 right-0 border-t-2 border-r-2 rounded-tr-xl"></span>
+              <span class="creator-hud-corner hud-bl bottom-0 left-0 border-b-2 border-l-2 rounded-bl-xl"></span>
+              <span class="creator-hud-corner hud-br bottom-0 right-0 border-b-2 border-r-2 rounded-br-xl"></span>
+
+              <div class="radar-card relative w-full h-full rounded-2xl overflow-hidden border border-radar-border">
+                <img
+                  src="https://i.imgur.com/kztGO2X.jpeg"
+                  onerror="this.onerror=null;this.src='https://placehold.co/300x400/111319/facc15?text=Jeshlyn';"
+                  alt="Jeshlyn"
+                  class="w-full h-full object-cover object-center block"
+                />
+                <div class="creator-sheen absolute inset-0 pointer-events-none"></div>
+              </div>
+            </div>
+            <div class="mt-1.5 sm:mt-3 flex items-center justify-center gap-1.5 sm:gap-2">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-radar-accent animate-pulse"></span>
+              <p class="font-iceland text-lg sm:text-xl md:text-2xl tracking-wider text-radar-text leading-none">Jeshlyn</p>
+            </div>
+          </div>
+
+          <!-- 2. Giselle -->
+          <div class="creator-float-2 flex flex-col items-center w-full max-w-[154px]">
+            <div class="creator-frame-wrap relative w-24 sm:w-32 md:w-[146px] aspect-[3/4] flex items-center justify-center">
+              <div class="creator-aura absolute -inset-2.5 rounded-3xl pointer-events-none"></div>
+              <div class="creator-orbit-ring absolute -inset-2 rounded-3xl pointer-events-none"></div>
+              <span class="creator-hud-corner hud-tl top-0 left-0 border-t-2 border-l-2 rounded-tl-xl"></span>
+              <span class="creator-hud-corner hud-tr top-0 right-0 border-t-2 border-r-2 rounded-tr-xl"></span>
+              <span class="creator-hud-corner hud-bl bottom-0 left-0 border-b-2 border-l-2 rounded-bl-xl"></span>
+              <span class="creator-hud-corner hud-br bottom-0 right-0 border-b-2 border-r-2 rounded-br-xl"></span>
+
+              <div class="radar-card relative w-full h-full rounded-2xl overflow-hidden border border-radar-border">
+                <img
+                  src="https://i.imgur.com/jv93JhJ.jpeg"
+                  onerror="this.onerror=null;this.src='https://placehold.co/300x400/111319/facc15?text=Giselle';"
+                  alt="Giselle"
+                  class="w-full h-full object-cover object-center block"
+                />
+                <div class="creator-sheen absolute inset-0 pointer-events-none"></div>
+              </div>
+            </div>
+            <div class="mt-1.5 sm:mt-3 flex items-center justify-center gap-1.5 sm:gap-2">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-radar-accent animate-pulse"></span>
+              <p class="font-iceland text-lg sm:text-xl md:text-2xl tracking-wider text-radar-text leading-none">Giselle</p>
+            </div>
+          </div>
+
+          <!-- 3. Maria -->
+          <div class="creator-float-3 flex flex-col items-center w-full max-w-[154px]">
+            <div class="creator-frame-wrap relative w-24 sm:w-32 md:w-[146px] aspect-[3/4] flex items-center justify-center">
+              <div class="creator-aura absolute -inset-2.5 rounded-3xl pointer-events-none"></div>
+              <div class="creator-orbit-ring absolute -inset-2 rounded-3xl pointer-events-none"></div>
+              <span class="creator-hud-corner hud-tl top-0 left-0 border-t-2 border-l-2 rounded-tl-xl"></span>
+              <span class="creator-hud-corner hud-tr top-0 right-0 border-t-2 border-r-2 rounded-tr-xl"></span>
+              <span class="creator-hud-corner hud-bl bottom-0 left-0 border-b-2 border-l-2 rounded-bl-xl"></span>
+              <span class="creator-hud-corner hud-br bottom-0 right-0 border-b-2 border-r-2 rounded-br-xl"></span>
+
+              <div class="radar-card relative w-full h-full rounded-2xl overflow-hidden border border-radar-border">
+                <img
+                  src="https://i.imgur.com/uhgfSr0.jpeg"
+                  onerror="this.onerror=null;this.src='https://placehold.co/300x400/111319/facc15?text=Maria';"
+                  alt="Maria"
+                  class="w-full h-full object-cover object-center block"
+                />
+                <div class="creator-sheen absolute inset-0 pointer-events-none"></div>
+              </div>
+            </div>
+            <div class="mt-1.5 sm:mt-3 flex items-center justify-center gap-1.5 sm:gap-2">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-radar-accent animate-pulse"></span>
+              <p class="font-iceland text-lg sm:text-xl md:text-2xl tracking-wider text-radar-text leading-none">Maria</p>
+            </div>
+          </div>
+
+          <!-- 4. Raquel -->
+          <div class="creator-float-4 flex flex-col items-center w-full max-w-[154px]">
+            <div class="creator-frame-wrap relative w-24 sm:w-32 md:w-[146px] aspect-[3/4] flex items-center justify-center">
+              <div class="creator-aura absolute -inset-2.5 rounded-3xl pointer-events-none"></div>
+              <div class="creator-orbit-ring absolute -inset-2 rounded-3xl pointer-events-none"></div>
+              <span class="creator-hud-corner hud-tl top-0 left-0 border-t-2 border-l-2 rounded-tl-xl"></span>
+              <span class="creator-hud-corner hud-tr top-0 right-0 border-t-2 border-r-2 rounded-tr-xl"></span>
+              <span class="creator-hud-corner hud-bl bottom-0 left-0 border-b-2 border-l-2 rounded-bl-xl"></span>
+              <span class="creator-hud-corner hud-br bottom-0 right-0 border-b-2 border-r-2 rounded-br-xl"></span>
+
+              <div class="radar-card relative w-full h-full rounded-2xl overflow-hidden border border-radar-border">
+                <img
+                  src="https://i.imgur.com/C70sPRa.jpeg"
+                  onerror="this.onerror=null;this.src='https://placehold.co/300x400/111319/facc15?text=Raquel';"
+                  alt="Raquel"
+                  class="w-full h-full object-cover object-center block"
+                />
+                <div class="creator-sheen absolute inset-0 pointer-events-none"></div>
+              </div>
+            </div>
+            <div class="mt-1.5 sm:mt-3 flex items-center justify-center gap-1.5 sm:gap-2">
+              <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-radar-accent animate-pulse"></span>
+              <p class="font-iceland text-lg sm:text-xl md:text-2xl tracking-wider text-radar-text leading-none">Raquel</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TUTORIAL POP-UP MODAL (OFFERED AFTER LOGIN & VIA TUTORIAL BUTTON)     -->
+  <!-- ===================================================================== -->
+  <div id="tutorial-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="radar-card animate-view-in w-full max-w-lg rounded-3xl p-6 sm:p-7 border border-radar-accent/45 relative">
+      <!-- Top Close Button -->
+      <button
+        type="button"
+        onclick="closeTutorialModal()"
+        aria-label="Tutup Tutorial"
+        class="absolute top-4 right-4 w-8 h-8 rounded-xl bg-radar-bg/80 hover:bg-radar-elevated border border-radar-border text-radar-muted hover:text-radar-text flex items-center justify-center"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Mode A: Post-Login Tutorial Offer Prompt -->
+      <div id="tutorial-offer-content" class="space-y-5 text-center py-2">
+        <div class="w-14 h-14 rounded-2xl bg-radar-accent/15 border border-radar-accent/45 mx-auto flex items-center justify-center text-radar-accentText shadow-[0_0_24px_var(--radar-glow)]">
+          <i data-lucide="compass" class="w-7 h-7"></i>
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-radar-accentText">Selamat Datang di RADAR</span>
+          <h3 class="text-xl sm:text-2xl font-bold text-radar-text">Ingin Lihat Tutorial Singkat?</h3>
+          <p class="text-xs sm:text-sm text-radar-muted max-w-md mx-auto leading-relaxed">
+            Pelajari cara memindai foto rapor, mengatur Sisa PH &amp; Sisa Tugas per mata pelajaran, dan menghitung target nilai akhir dalam 4 langkah cepat.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+          <button
+            type="button"
+            onclick="switchTutorialModalToSteps()"
+            class="radar-btn-gradient w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2"
+          >
+            <span>Lihat Tutorial</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+          <button
+            type="button"
+            onclick="closeTutorialModal()"
+            class="radar-btn-clean w-full sm:w-auto px-5 py-3 rounded-xl bg-radar-elevated/80 border border-radar-border text-xs sm:text-sm font-semibold text-radar-muted hover:text-radar-text"
+          >
+            Lewati
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode B: Interactive 4-Step Tutorial Pop-Up -->
+      <div id="tutorial-steps-content" class="hidden space-y-5">
+        <div class="flex items-center gap-3 pr-8">
+          <div id="tut-step-badge" class="w-9 h-9 rounded-xl bg-radar-accent text-radar-accentFg border border-white/30 font-mono font-bold flex items-center justify-center text-sm shrink-0">
+            1
+          </div>
+          <div>
+            <p id="tut-step-counter" class="text-[10px] font-mono font-bold uppercase tracking-widest text-radar-accentText">
+              LANGKAH 1 DARI 4
+            </p>
+            <h3 id="tut-step-title" class="text-lg sm:text-xl font-bold text-radar-text">
+              Pindai Foto Rapor Tengah Semester
+            </h3>
+          </div>
+        </div>
+
+        <div class="rounded-2xl p-4 sm:p-5 bg-radar-bg/85 border border-radar-border space-y-3">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-radar-elevated border border-radar-border flex items-center justify-center text-radar-accentText shrink-0 mt-0.5">
+              <i id="tut-step-icon" data-lucide="scan" class="w-4 h-4"></i>
+            </div>
+            <p id="tut-step-desc" class="text-xs sm:text-sm text-radar-text/90 leading-relaxed">
+              Unggah 1 hingga 4 foto rapor tengah semester pada kartu Pindai Rapor. RADAR otomatis mendeteksi kelas, semester, dan seluruh nilai mata pelajaran.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step Progress Dots -->
+        <div id="tut-step-dots" class="flex items-center justify-center gap-2"></div>
+
+        <!-- Step Navigation Buttons -->
+        <div class="flex items-center justify-between gap-3 pt-1">
+          <button
+            type="button"
+            id="tut-prev-btn"
+            onclick="changeTutorialStep(-1)"
+            class="radar-btn-clean px-4 py-2.5 rounded-xl bg-radar-elevated/80 border border-radar-border text-xs font-bold text-radar-text inline-flex items-center gap-1.5 disabled:opacity-40"
+          >
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Sebelumnya</span>
+          </button>
+
+          <button
+            type="button"
+            id="tut-next-btn"
+            onclick="changeTutorialStep(1)"
+            class="radar-btn-gradient px-5 py-2.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
+          >
+            <span id="tut-next-label">Berikutnya</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FULL REPORT CARD LIGHTBOX MODAL (UP-CLOSE PHOTO VIEWER)                -->
+  <!-- ===================================================================== -->
+  <div
+    id="rapor-lightbox-modal"
+    onclick="if (event.target === this) closeRaporLightbox();"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md"
+  >
+    <div class="radar-card animate-view-in w-full max-w-5xl max-h-[92vh] rounded-3xl p-4 sm:p-5 border border-radar-accent/45 flex flex-col gap-3">
+      <!-- Lightbox Top Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-radar-border">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-radar-accent/15 border border-radar-accent/40 text-radar-accentText flex items-center justify-center shrink-0">
+            <i data-lucide="file-search" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="rapor-lightbox-title" class="text-sm sm:text-base font-bold text-radar-text">Pratinjau Foto Rapor</h3>
+            <p id="rapor-lightbox-subtitle" class="text-[11px] text-radar-muted">Klik foto atau tombol + / − untuk memperbesar detail nilai</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            onclick="adjustLightboxZoom(-0.25)"
+            title="Perkecil"
+            class="radar-btn-clean w-8 h-8 rounded-xl bg-radar-bg/85 border border-radar-border text-radar-text flex items-center justify-center"
+          >
+            <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+          </button>
+          <span id="rapor-lightbox-zoom-label" class="px-2 py-1 rounded-lg bg-radar-bg/85 border border-radar-border font-mono text-[11px] font-bold text-radar-accentText min-w-[52px] text-center">
+            100%
+          </span>
+          <button
+            type="button"
+            onclick="adjustLightboxZoom(0.25)"
+            title="Perbesar"
+            class="radar-btn-clean w-8 h-8 rounded-xl bg-radar-bg/85 border border-radar-border text-radar-text flex items-center justify-center"
+          >
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+          </button>
+          <button
+            type="button"
+            onclick="closeRaporLightbox()"
+            aria-label="Tutup Pratinjau Rapor"
+            class="radar-btn-clean w-8 h-8 rounded-xl bg-radar-elevated border border-radar-border text-radar-muted hover:text-radar-danger flex items-center justify-center ml-1"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Full Report Image Scrollable Viewport -->
+      <div class="relative flex-1 min-h-[300px] max-h-[76vh] overflow-auto radar-scroll rounded-2xl bg-radar-bg/95 border border-radar-border flex items-center justify-center p-3">
+        <button
+          type="button"
+          id="rapor-lightbox-prev"
+          onclick="navigateLightboxReport(-1)"
+          title="Rapor Sebelumnya"
+          class="hidden fixed sm:absolute left-5 sm:left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-radar-surface/90 border border-radar-border text-radar-text hover:border-radar-accent flex items-center justify-center shadow-lg"
+        >
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+
+        <img
+          id="rapor-lightbox-img"
+          src=""
+          alt="Foto Full Rapor"
+          onclick="toggleLightboxClickZoom()"
+          class="max-h-[72vh] w-auto max-w-full object-contain rounded-lg cursor-zoom-in select-none transition-all duration-200"
+        />
+
+        <button
+          type="button"
+          id="rapor-lightbox-next"
+          onclick="navigateLightboxReport(1)"
+          title="Rapor Berikutnya"
+          class="hidden fixed sm:absolute right-5 sm:right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-radar-surface/90 border border-radar-border text-radar-text hover:border-radar-accent flex items-center justify-center shadow-lg"
+        >
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PERSISTENT FOOTER                                                     -->
+  <!-- ===================================================================== -->
+  <footer class="shrink-0 border-t border-radar-border bg-radar-surface/85 backdrop-blur-md mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 sm:py-2.5 flex flex-col sm:flex-row items-center justify-between gap-1 sm:gap-2.5">
+      <div class="flex items-center gap-2 text-xs text-radar-muted shrink-0">
+        <span class="font-brand font-bold radar-title-gradient">RADAR</span>
+        <span>•</span>
+        <span>Navigasi Pintar untuk Hasil Belajar</span>
+      </div>
+
+      <!-- Plain Text Only (No Border, No Underline) -> Shimmering "Get to know us!" on Hover -->
+      <button
+        type="button"
+        id="footer-creators-btn"
+        onclick="navigateTo('creators')"
+        class="group relative inline-flex items-center justify-center min-w-[184px] h-6 bg-transparent border-0 shadow-none p-0 no-underline hover:no-underline text-radar-accentText focus:outline-none shrink-0"
+      >
+        <span class="no-underline transition-all duration-200 group-hover:opacity-0 group-hover:-translate-y-1.5 inline-flex items-center gap-1.5">
+          <span class="font-sans text-[11px] font-medium text-radar-muted">by the</span>
+          <span class="font-brand font-bold text-[10px] tracking-wider text-radar-accentText">YELLOW SUBMARINE</span>
+        </span>
+        <span class="footer-shimmer-text font-sans font-semibold text-xs tracking-wide no-underline absolute inset-0 flex items-center justify-center opacity-0 translate-y-1.5 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0">
+          Get to know us!
+        </span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    const apiKey = "";
+
+    // =========================================================================
+    // 1. GLOBAL APPLICATION STATE & ICON HELPER
+    // =========================================================================
+    const appState = {
+      currentTheme: 'radar-gold',
+      currentView: 'home',
+      previousView: 'home',
+      account: null,
+      gradeLevel: 'XI',
+      classSection: '5',
+      activeSemesterTab: 1,
+      activeMidSemester: 1,
+      latestUploadedSemester: 1,
+      hasScanned: false,
+      reports: [],
+      activeReportId: null,
+      semesterSnapshots: {},
+      uploadedPhotos: [],
+      rows: [],
+      targetAverage: 75.00,
+      sheetViewMode: 'all'
+    };
+
+    function safeCreateIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (err) {
+        // Ignore icon rendering error
+      }
+    }
+
+    // =========================================================================
+    // 2. TOAST NOTIFICATIONS & THEME SWITCHER
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      const accentBorder = type === 'error'
+        ? 'border-radar-danger/70 text-radar-text'
+        : type === 'success'
+          ? 'border-radar-accent/70 text-radar-text'
+          : 'border-radar-border text-radar-text';
+      const iconName = type === 'error'
+        ? 'alert-circle'
+        : type === 'success'
+          ? 'check-circle-2'
+          : 'info';
+      const iconColor = type === 'error'
+        ? 'text-radar-danger'
+        : 'text-radar-accentText';
+
+      toast.className = `pointer-events-auto animate-view-in rounded-2xl bg-radar-surface/95 backdrop-blur-md border ${accentBorder} px-4 py-3 shadow-xl flex items-start gap-2.5 text-xs font-medium`;
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-4 h-4 shrink-0 mt-0.5 ${iconColor}"></i>
+        <span class="leading-relaxed">${String(message || '')}</span>
+      `;
+
+      container.appendChild(toast);
+      safeCreateIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 260);
+      }, 3600);
+    }
+
+    function setTheme(themeId) {
+      const validThemes = ['radar-gold', 'radar-violet', 'radar-cyan', 'radar-emerald', 'radar-crimson'];
+      const chosen = validThemes.includes(themeId) ? themeId : 'radar-gold';
+      appState.currentTheme = chosen;
+      document.documentElement.setAttribute('data-theme', chosen);
+
+      document.querySelectorAll('[data-theme-btn]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-theme-btn') === chosen;
+        btn.classList.toggle('border-white/50', isActive);
+        btn.classList.toggle('bg-radar-elevated', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+      });
+    }
+
+    // =========================================================================
+    // 3. TACTICAL RADAR SIGNAL CURSOR
+    // =========================================================================
+    function initTacticalCursor() {
+      const cursorEl = document.getElementById('tactical-cursor');
+      if (!cursorEl) return;
+
+      document.addEventListener('mousemove', (e) => {
+        cursorEl.style.left = `${e.clientX}px`;
+        cursorEl.style.top = `${e.clientY}px`;
+        cursorEl.style.opacity = '1';
+      });
+
+      document.addEventListener('mouseleave', () => {
+        cursorEl.style.opacity = '0';
+      });
+    }
+
+    // =========================================================================
+    // 4. VIEW NAVIGATION & TUTORIAL MODAL
+    // =========================================================================
+    function navigateTo(viewId) {
+      const views = ['home', 'auth', 'dashboard', 'creators'];
+      const targetView = views.includes(viewId) ? viewId : 'home';
+
+      if (appState.currentView !== targetView) {
+        appState.previousView = appState.currentView;
+      }
+      appState.currentView = targetView;
+
+      views.forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== targetView);
+      });
+
+      const isDashboard = targetView === 'dashboard';
+      document.body.classList.toggle('is-main-page', isDashboard);
+      document.body.classList.toggle('is-viewport-locked', !isDashboard);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      safeCreateIcons();
+    }
+
+    function handleHeroStart() {
+      if (appState.account) {
+        navigateTo('dashboard');
+      } else {
+        navigateTo('auth');
+      }
+    }
+
+    function navigateBackFromCreators() {
+      if (appState.previousView && appState.previousView !== 'creators') {
+        navigateTo(appState.previousView);
+      } else {
+        navigateTo(appState.account ? 'dashboard' : 'home');
+      }
+    }
+
+    const tutorialStepsData = [
+      {
+        icon: 'scan',
+        title: 'Pindai Foto Rapor Tengah Semester',
+        desc: 'Unggah 1 hingga 4 foto rapor tengah semester pada kartu Pindai Rapor. RADAR otomatis mendeteksi kelas, semester, dan seluruh nilai mata pelajaran.'
+      },
+      {
+        icon: 'table-2',
+        title: 'Periksa & Sesuaikan Nilai di Spreadsheet',
+        desc: 'Cek hasil pemindaian pada tabel Spreadsheet. Klik langsung pada sel nilai jika ada yang perlu disesuaikan, serta atur Sisa PH dan Sisa Tugas per mata pelajaran.'
+      },
+      {
+        icon: 'target',
+        title: 'Tentukan Target Rata-Rata Akhir',
+        desc: 'Geser pengatur Target Rata-Rata Akhir untuk melihat distribusi target nilai setiap mata pelajaran serta skor minimal yang dibutuhkan pada sisa PH/Tugas.'
+      },
+      {
+        icon: 'radar',
+        title: 'Pantau Diagram Radar & Grafik Tren',
+        desc: 'Arahkan kursor ke titik-titik pada Diagram Radar untuk melihat jarak nilai rapor ke target, dan pantau perkembangan rata-rata nilai antarsemester di Grafik Tren.'
+      }
+    ];
+
+    let currentTutorialStep = 0;
+
+    function renderTutorialStep() {
+      const step = tutorialStepsData[currentTutorialStep] || tutorialStepsData[0];
+      const badgeEl = document.getElementById('tut-step-badge');
+      const counterEl = document.getElementById('tut-step-counter');
+      const titleEl = document.getElementById('tut-step-title');
+      const iconEl = document.getElementById('tut-step-icon');
+      const descEl = document.getElementById('tut-step-desc');
+      const dotsEl = document.getElementById('tut-step-dots');
+      const prevBtn = document.getElementById('tut-prev-btn');
+      const nextLabel = document.getElementById('tut-next-label');
+
+      if (badgeEl) badgeEl.textContent = String(currentTutorialStep + 1);
+      if (counterEl) counterEl.textContent = `LANGKAH ${currentTutorialStep + 1} DARI ${tutorialStepsData.length}`;
+      if (titleEl) titleEl.textContent = step.title;
+      if (descEl) descEl.textContent = step.desc;
+      if (iconEl) iconEl.setAttribute('data-lucide', step.icon);
+
+      if (dotsEl) {
+        dotsEl.innerHTML = tutorialStepsData.map((_, idx) => {
+          const isActive = idx === currentTutorialStep;
+          return `<span class="h-1.5 rounded-full transition-all ${isActive ? 'w-6 bg-radar-accent' : 'w-1.5 bg-radar-border'}"></span>`;
+        }).join('');
+      }
+
+      if (prevBtn) prevBtn.disabled = currentTutorialStep === 0;
+      if (nextLabel) {
+        nextLabel.textContent = currentTutorialStep === tutorialStepsData.length - 1 ? 'Selesai' : 'Berikutnya';
+      }
+
+      safeCreateIcons();
+    }
+
+    function openTutorialModal(mode = 'offer') {
+      const modal = document.getElementById('tutorial-modal');
+      const offerContent = document.getElementById('tutorial-offer-content');
+      const stepsContent = document.getElementById('tutorial-steps-content');
+      if (!modal) return;
+
+      if (mode === 'steps') {
+        currentTutorialStep = 0;
+        if (offerContent) offerContent.classList.add('hidden');
+        if (stepsContent) stepsContent.classList.remove('hidden');
+        renderTutorialStep();
+      } else {
+        if (offerContent) offerContent.classList.remove('hidden');
+        if (stepsContent) stepsContent.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function switchTutorialModalToSteps() {
+      openTutorialModal('steps');
+    }
+
+    function closeTutorialModal() {
+      const modal = document.getElementById('tutorial-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function changeTutorialStep(delta) {
+      const next = currentTutorialStep + delta;
+      if (next < 0) return;
+      if (next >= tutorialStepsData.length) {
+        closeTutorialModal();
+        return;
+      }
+      currentTutorialStep = next;
+      renderTutorialStep();
+    }
+
+    // =========================================================================
+    // 5. AUTHENTICATION, ACCOUNT STATE PERSISTENCE & DEMO ACCOUNTS
+    // =========================================================================
+    const ACCOUNT_STORE_KEY = 'radar_saved_accounts_v1';
+    const savedAccountStates = {};
+
+    function getAccountStorageKey(email, username, password) {
+      return `${String(email || '').trim().toLowerCase()}||${String(username || '').trim()}||${String(password || '')}`;
+    }
+
+    function hydrateAccountStoreFromStorage() {
+      try {
+        const raw = localStorage.getItem(ACCOUNT_STORE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.assign(savedAccountStates, parsed);
+        }
+      } catch (e) {
+        // Ignore storage read errors
+      }
+    }
+
+    function persistAccountStoreToStorage() {
+      try {
+        localStorage.setItem(ACCOUNT_STORE_KEY, JSON.stringify(savedAccountStates));
+      } catch (e) {
+        // Fallback if base64 images exceed localStorage quota: keep full images in memory & store compact copy
+        try {
+          const compact = {};
+          Object.keys(savedAccountStates).forEach((k) => {
+            const entry = savedAccountStates[k];
+            compact[k] = {
+              ...entry,
+              avatarUrl: '',
+              reports: Array.isArray(entry.reports)
+                ? entry.reports.map((r) => ({ ...r, dataUrl: '' }))
+                : []
+            };
+          });
+          localStorage.setItem(ACCOUNT_STORE_KEY, JSON.stringify(compact));
+        } catch (err) {
+          // Ignore if storage is disabled
+        }
+      }
+    }
+
+    function saveCurrentAccountState() {
+      if (!appState.account || !appState.account.email) return;
+      const key = getAccountStorageKey(
+        appState.account.email,
+        appState.account.username,
+        appState.account.password
+      );
+
+      const clonedReports = JSON.parse(JSON.stringify(appState.reports || []));
+      const clonedSnapshots = JSON.parse(JSON.stringify(appState.semesterSnapshots || {}));
+
+      savedAccountStates[key] = {
+        hasLoggedInBefore: true,
+        email: appState.account.email,
+        username: appState.account.username,
+        password: appState.account.password,
+        avatarUrl: appState.account.avatarUrl || '',
+        gradeLevel: appState.gradeLevel,
+        classSection: appState.classSection,
+        activeSemesterTab: appState.activeSemesterTab,
+        activeMidSemester: appState.activeMidSemester,
+        latestUploadedSemester: appState.latestUploadedSemester,
+        hasScanned: Boolean(appState.hasScanned),
+        reports: clonedReports,
+        activeReportId: appState.activeReportId,
+        semesterSnapshots: clonedSnapshots,
+        targetAverage: Number(appState.targetAverage) || 75.00,
+        sheetViewMode: appState.sheetViewMode || 'all'
+      };
+
+      persistAccountStoreToStorage();
+    }
+
+    function loadSavedAccountState(key) {
+      if (savedAccountStates[key]) {
+        return JSON.parse(JSON.stringify(savedAccountStates[key]));
+      }
+      hydrateAccountStoreFromStorage();
+      return savedAccountStates[key]
+        ? JSON.parse(JSON.stringify(savedAccountStates[key]))
+        : null;
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('auth-password');
+      const eye = document.getElementById('auth-password-eye');
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (eye) {
+        eye.setAttribute('data-lucide', isHidden ? 'eye-off' : 'eye');
+        safeCreateIcons();
+      }
+    }
+
+    function fillDemoAccount() {
+      const demoEmails = [
+        'john.9584721@bpkpenabur.sch.id',
+        'paul.1928371@bpkpenabur.sch.id',
+        'ringo.3495120@bpkpenabur.sch.id',
+        'george.2394363@bpkpenabur.sch.id'
+      ];
+      const chosenEmail = demoEmails[Math.floor(Math.random() * demoEmails.length)];
+      const nameBeforeDot = chosenEmail.split('.')[0];
+
+      document.getElementById('auth-email').value = chosenEmail;
+      document.getElementById('auth-username').value = nameBeforeDot;
+      document.getElementById('auth-password').value = nameBeforeDot;
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const username = document.getElementById('auth-username').value.trim();
+      const password = document.getElementById('auth-password').value.trim();
+
+      if (!email.toLowerCase().endsWith('@bpkpenabur.sch.id')) {
+        showToast('Gunakan email sekolah berakhiran @bpkpenabur.sch.id', 'error');
+        return;
+      }
+      if (!username || !password) {
+        showToast('Lengkapi Username dan Password terlebih dahulu.', 'error');
+        return;
+      }
+
+      const accountKey = getAccountStorageKey(email, username, password);
+      const savedState = loadSavedAccountState(accountKey);
+      const isReturningUser = Boolean(savedState && savedState.hasLoggedInBefore);
+
+      if (savedState) {
+        appState.account = {
+          email: savedState.email || email,
+          username: savedState.username || username,
+          password: savedState.password || password,
+          avatarUrl: savedState.avatarUrl || ''
+        };
+        appState.gradeLevel = savedState.gradeLevel || 'XI';
+        appState.classSection = savedState.classSection || '5';
+        appState.activeSemesterTab = savedState.activeSemesterTab || 1;
+        appState.activeMidSemester = savedState.activeMidSemester || 1;
+        appState.latestUploadedSemester = savedState.latestUploadedSemester || 1;
+        appState.reports = Array.isArray(savedState.reports) ? savedState.reports : [];
+        appState.semesterSnapshots = savedState.semesterSnapshots || {};
+        appState.targetAverage = Number(savedState.targetAverage) || 75.00;
+        appState.sheetViewMode = savedState.sheetViewMode || 'all';
+
+        const recentRep = getMostRecentReport();
+        const activeRep = appState.reports.find((r) => r.id === savedState.activeReportId) || recentRep;
+        appState.activeReportId = activeRep ? activeRep.id : null;
+        appState.hasScanned = Boolean(savedState.hasScanned && activeRep && Array.isArray(activeRep.rows) && activeRep.rows.length > 0);
+        appState.rows = appState.hasScanned && activeRep ? activeRep.rows : [];
+      } else {
+        appState.account = {
+          email,
+          username,
+          password,
+          avatarUrl: ''
+        };
+        appState.gradeLevel = 'XI';
+        appState.classSection = '5';
+        appState.activeSemesterTab = 1;
+        appState.activeMidSemester = 1;
+        appState.latestUploadedSemester = 1;
+        appState.hasScanned = false;
+        appState.reports = [];
+        appState.activeReportId = null;
+        appState.semesterSnapshots = {};
+        appState.uploadedPhotos = [];
+        appState.rows = [];
+        appState.targetAverage = 75.00;
+        appState.sheetViewMode = 'all';
+      }
+
+      document.getElementById('dash-student-name').textContent = appState.account.username;
+      document.getElementById('dash-student-email').textContent = appState.account.email;
+      document.getElementById('dash-grade-prefix').textContent = appState.gradeLevel;
+      document.getElementById('dash-class-section').value = appState.classSection;
+      syncClassSectionInputWidth(appState.classSection);
+
+      const formattedTarget = appState.targetAverage.toFixed(2);
+      document.getElementById('target-avg-slider').value = formattedTarget;
+      document.getElementById('target-avg-display').textContent = formattedTarget;
+      document.getElementById('kpi-target-avg').textContent = formattedTarget;
+
+      ['all', 'tp12', 'tp34', 'ringkasan'].forEach((m) => {
+        const btn = document.getElementById(`filter-${m}-btn`);
+        if (!btn) return;
+        btn.className = m === appState.sheetViewMode
+          ? 'px-2.5 py-1 rounded-lg font-bold bg-radar-accent text-radar-accentFg border border-white/25'
+          : 'px-2.5 py-1 rounded-lg font-semibold text-radar-muted hover:text-radar-text';
+      });
+
+      updateAvatarDisplay();
+      updateHeaderActions();
+      renderUploadedThumbnails();
+      syncScanVisibility();
+
+      if (appState.hasScanned && appState.rows.length > 0) {
+        recalculateSpreadsheet();
+      } else {
+        renderRadarDiagram([]);
+        renderTrendChart();
+      }
+
+      saveCurrentAccountState();
+      navigateTo('dashboard');
+
+      if (!isReturningUser) {
+        openTutorialModal('offer');
+      }
+    }
+
+    function logoutAccount() {
+      saveCurrentAccountState();
+      appState.account = null;
+      appState.hasScanned = false;
+      appState.reports = [];
+      appState.activeReportId = null;
+      appState.semesterSnapshots = {};
+      appState.uploadedPhotos = [];
+      appState.rows = [];
+      updateHeaderActions();
+      navigateTo('home');
+    }
+
+    function updateHeaderActions() {
+      const loggedIn = Boolean(appState.account);
+      const loginBtn = document.getElementById('header-login-btn');
+      const dashBtn = document.getElementById('header-dashboard-btn');
+      const logoutBtn = document.getElementById('header-logout-btn');
+      const heroCta = document.getElementById('hero-cta-label');
+
+      if (loginBtn) loginBtn.classList.toggle('hidden', loggedIn);
+      if (dashBtn) dashBtn.classList.toggle('hidden', !loggedIn);
+      if (logoutBtn) logoutBtn.classList.toggle('hidden', !loggedIn);
+      if (heroCta) heroCta.textContent = loggedIn ? 'Buka Dasbor' : 'Masuk';
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !appState.account) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.account.avatarUrl = reader.result;
+        updateAvatarDisplay();
+        saveCurrentAccountState();
+        showToast('Foto profil diperbarui.', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateAvatarDisplay() {
+      const boxEl = document.getElementById('dash-avatar-box');
+      const initialEl = document.getElementById('dash-avatar-initial');
+      const imgEl = document.getElementById('dash-avatar-img');
+      if (!appState.account) return;
+
+      const initial = (appState.account.username || 'S').charAt(0).toUpperCase();
+      initialEl.textContent = initial;
+
+      if (appState.account.avatarUrl) {
+        imgEl.src = appState.account.avatarUrl;
+        imgEl.classList.remove('hidden');
+        initialEl.classList.add('hidden');
+        if (boxEl) {
+          boxEl.classList.remove('ring-2', 'ring-radar-accent/70', 'ring-offset-2', 'ring-offset-radar-surface', 'border-white/40');
+          boxEl.classList.add('border-radar-border');
+        }
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        initialEl.classList.remove('hidden');
+        if (boxEl) {
+          boxEl.classList.remove('border-radar-border');
+          boxEl.classList.add('ring-2', 'ring-radar-accent/70', 'ring-offset-2', 'ring-offset-radar-surface', 'border-white/40');
+        }
+      }
+    }
+
+    function extractNumericClassSection(rawSection) {
+      const str = String(rawSection || '').trim();
+      const withoutGrade = str.replace(/^(XII|XI|X)[\s\-./]*/i, '');
+      const digitsOnly = withoutGrade.replace(/[^0-9]/g, '');
+      return digitsOnly || '5';
+    }
+
+    function syncClassSectionInputWidth(val) {
+      const inputEl = document.getElementById('dash-class-section');
+      if (!inputEl) return;
+      const len = Math.max(1, String(val || '5').length);
+      inputEl.style.width = `${len + 0.35}ch`;
+    }
+
+    function updateClassSection(val) {
+      const cleaned = extractNumericClassSection(val);
+      appState.classSection = cleaned;
+      const inputEl = document.getElementById('dash-class-section');
+      if (inputEl && inputEl.value !== cleaned) {
+        inputEl.value = cleaned;
+      }
+      syncClassSectionInputWidth(cleaned);
+      const recentReport = getMostRecentReport();
+      if (recentReport) {
+        recentReport.classSection = cleaned;
+        syncScanVisibility();
+      }
+      saveCurrentAccountState();
+    }
+
+    function getMostRecentReport() {
+      if (!appState.reports || appState.reports.length === 0) return null;
+      return appState.reports.reduce((latest, curr) => {
+        if (!latest) return curr;
+        if (curr.academicSemester > latest.academicSemester) return curr;
+        if (curr.academicSemester === latest.academicSemester && curr.uploadedAt >= latest.uploadedAt) return curr;
+        return latest;
+      }, null);
+    }
+
+    // =========================================================================
+    // 6. SCORE CALCULATION & TARGET REDISTRIBUTION ENGINE (STRICTLY <= 100)
+    // =========================================================================
+    function normalizeNumOrNull(val) {
+      if (val === null || val === undefined || val === '') return null;
+      if (typeof val === 'string') {
+        const cleaned = val.trim().replace(',', '.');
+        if (!cleaned || cleaned === '-') return null;
+        const parsed = Number(cleaned);
+        return Number.isNaN(parsed) || parsed < 0 ? null : parsed;
+      }
+      const num = Number(val);
+      if (Number.isNaN(num) || num < 0) return null;
+      return num;
+    }
+
+    function normalizeSubjectLabel(name) {
+      return String(name || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function computeTPScore(tp, kktp = 75) {
+      if (!tp) return null;
+      const printedNA = normalizeNumOrNull(tp.na);
+      if (printedNA !== null) {
+        return printedNA;
+      }
+
+      const minPass = Number(kktp) || 75;
+      const s1 = normalizeNumOrNull(tp.s1);
+      const r1 = normalizeNumOrNull(tp.r1);
+      const s2 = normalizeNumOrNull(tp.s2);
+      const r2 = normalizeNumOrNull(tp.r2);
+
+      let eff1 = null;
+      if (s1 !== null && r1 !== null) {
+        eff1 = s1 < minPass ? Math.min(minPass, Math.max(s1, r1)) : Math.max(s1, r1);
+      } else if (s1 !== null) {
+        eff1 = s1;
+      } else if (r1 !== null) {
+        eff1 = r1;
+      }
+
+      let eff2 = null;
+      if (s2 !== null && r2 !== null) {
+        eff2 = s2 < minPass ? Math.min(minPass, Math.max(s2, r2)) : Math.max(s2, r2);
+      } else if (s2 !== null) {
+        eff2 = s2;
+      } else if (r2 !== null) {
+        eff2 = r2;
+      }
+
+      const valid = [eff1, eff2].filter((v) => v !== null);
+      if (valid.length === 0) return null;
+      return valid.reduce((a, b) => a + b, 0) / valid.length;
+    }
+
+    function computeRowMetrics(row) {
+      const kktp = Number(row.kktp) || 75;
+      const tps = ['tp1', 'tp2', 'tp3', 'tp4']
+        .map((k) => computeTPScore(row[k], kktp))
+        .filter((v) => v !== null);
+
+      const completedCount = Math.max(1, tps.length);
+      const currentAvg = tps.length > 0
+        ? tps.reduce((a, b) => a + b, 0) / tps.length
+        : kktp;
+
+      const remPH = Math.max(0, Number(row.remPH ?? 2));
+      const remTugas = Math.max(0, Number(row.remTugas ?? 2));
+      const remCount = remPH + remTugas;
+
+      const maxRealistic = remCount > 0
+        ? Math.min(100, ((currentAvg * completedCount) + (100 * remCount)) / (completedCount + remCount))
+        : currentAvg;
+
+      return {
+        currentAvg,
+        completedCount,
+        remPH,
+        remTugas,
+        remCount,
+        maxRealistic
+      };
+    }
+
+    function computeEnrichedRows(rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return [];
+
+      const base = rows.map((r) => {
+        const m = computeRowMetrics(r);
+        return {
+          ...r,
+          ...m,
+          targetFinal: m.currentAvg,
+          reqRemainingScore: m.remCount > 0 ? m.currentAvg : null
+        };
+      });
+
+      const n = base.length;
+      const currentSum = base.reduce((sum, r) => sum + r.currentAvg, 0);
+      const desiredSum = (Number(appState.targetAverage) || 75) * n;
+
+      if (desiredSum > currentSum + 0.0001) {
+        let remainingGain = desiredSum - currentSum;
+
+        for (let iter = 0; iter < 15 && remainingGain > 0.0001; iter++) {
+          const eligible = base.filter((r) => r.remCount > 0 && (r.maxRealistic - r.targetFinal) > 0.0001);
+          if (eligible.length === 0) break;
+
+          const totalHeadroom = eligible.reduce((s, r) => s + (r.maxRealistic - r.targetFinal), 0);
+          if (totalHeadroom <= 0.0001) break;
+
+          let distributedThisPass = 0;
+          eligible.forEach((r) => {
+            const room = r.maxRealistic - r.targetFinal;
+            const share = remainingGain * (room / totalHeadroom);
+            const actualAdd = Math.min(room, share);
+            r.targetFinal += actualAdd;
+            distributedThisPass += actualAdd;
+          });
+
+          remainingGain -= distributedThisPass;
+          if (distributedThisPass <= 0.00001) break;
+        }
+      }
+
+      base.forEach((r) => {
+        if (r.remCount <= 0) {
+          r.reqRemainingScore = null;
+        } else if (r.targetFinal <= r.currentAvg + 0.0001) {
+          r.reqRemainingScore = Math.min(100, r.currentAvg);
+        } else {
+          const needed = ((r.targetFinal * (r.completedCount + r.remCount)) - (r.currentAvg * r.completedCount)) / r.remCount;
+          r.reqRemainingScore = Math.min(100, Math.max(0, needed));
+        }
+      });
+
+      return base;
+    }
+
+    function recalculateSpreadsheet() {
+      const recentReport = getMostRecentReport();
+      const activeReport = appState.reports.find((r) => r.id === appState.activeReportId);
+
+      if (!appState.hasScanned || !recentReport || !activeReport || appState.rows.length === 0) {
+        renderRadarDiagram([]);
+        renderTrendChart();
+        return;
+      }
+
+      // Target boosting always operates exclusively on the MOST RECENT report card
+      const recentEnriched = computeEnrichedRows(recentReport.rows);
+      const recentAchievableAvg = recentEnriched.reduce((sum, r) => sum + r.targetFinal, 0) / recentEnriched.length;
+
+      // Update snapshot & average for all uploaded reports
+      appState.reports.forEach((rep) => {
+        const repEnriched = rep.id === recentReport.id ? recentEnriched : computeEnrichedRows(rep.rows);
+        const repAvg = repEnriched.reduce((s, r) => s + r.currentAvg, 0) / Math.max(1, repEnriched.length);
+        rep.average = repAvg;
+        appState.semesterSnapshots[rep.academicSemester] = {
+          semester: rep.academicSemester,
+          gradeLevel: rep.gradeLevel,
+          classSection: rep.classSection,
+          rows: rep.rows,
+          average: repAvg
+        };
+      });
+
+      // Top KPI average displays the overall mean across ALL uploaded semesters
+      const allSemestersAvg = appState.reports.reduce((sum, rep) => sum + rep.average, 0) / appState.reports.length;
+      document.getElementById('kpi-current-avg').textContent = allSemestersAvg.toFixed(2);
+      document.getElementById('kpi-target-avg').textContent = recentAchievableAvg.toFixed(2);
+
+      const isMostRecentActive = activeReport.id === recentReport.id;
+      const tableEnriched = isMostRecentActive ? recentEnriched : computeEnrichedRows(activeReport.rows);
+
+      renderSpreadsheetTable(tableEnriched, isMostRecentActive);
+      renderRadarDiagram(recentEnriched);
+      renderTrendChart();
+      saveCurrentAccountState();
+    }
+
+    function updateTargetAverage(val) {
+      const num = parseFloat(val) || 75.00;
+      appState.targetAverage = num;
+      document.getElementById('target-avg-display').textContent = num.toFixed(2);
+      document.getElementById('kpi-target-avg').textContent = num.toFixed(2);
+
+      // Automatically focus the most recent report card since only the most recent report can be boosted
+      const recentReport = getMostRecentReport();
+      if (recentReport && appState.activeReportId !== recentReport.id) {
+        selectReportTab(recentReport.id);
+        return;
+      }
+      recalculateSpreadsheet();
+    }
+
+    function adjustRowRemaining(rowId, field, delta) {
+      const recentReport = getMostRecentReport();
+      if (!recentReport || appState.activeReportId !== recentReport.id) return;
+
+      const row = appState.rows.find((r) => r.id === rowId);
+      if (!row) return;
+      const curr = Number(row[field] ?? 2);
+      row[field] = Math.min(8, Math.max(0, curr + delta));
+      recalculateSpreadsheet();
+    }
+
+    function setSheetViewMode(mode) {
+      appState.sheetViewMode = mode;
+      const modes = ['all', 'tp12', 'tp34', 'ringkasan'];
+      modes.forEach((m) => {
+        const btn = document.getElementById(`filter-${m}-btn`);
+        if (!btn) return;
+        if (m === mode) {
+          btn.className = 'px-2.5 py-1 rounded-lg font-bold bg-radar-accent text-radar-accentFg border border-white/25';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg font-semibold text-radar-muted hover:text-radar-text';
+        }
+      });
+      recalculateSpreadsheet();
+    }
+
+    function updateCellScore(rowId, tpKey, field, rawVal) {
+      const recentReport = getMostRecentReport();
+      if (!recentReport || appState.activeReportId !== recentReport.id) return;
+
+      const row = appState.rows.find((r) => r.id === rowId);
+      if (!row || !row[tpKey]) return;
+      row[tpKey][field] = normalizeNumOrNull(rawVal);
+      row[tpKey].na = null;
+      recalculateSpreadsheet();
+    }
+
+    function deleteSubjectRow(rowId) {
+      const recentReport = getMostRecentReport();
+      if (!recentReport || appState.activeReportId !== recentReport.id) return;
+
+      if (appState.rows.length <= 1) {
+        showToast('Minimal harus ada 1 mata pelajaran.', 'error');
+        return;
+      }
+      appState.rows = appState.rows.filter((r) => r.id !== rowId);
+      recentReport.rows = appState.rows;
+      recalculateSpreadsheet();
+    }
+
+    // =========================================================================
+    // 7. SPREADSHEET TABLE RENDERER
+    // =========================================================================
+    function buildTPHeaderGroup(tpNum) {
+      return `<th colspan="5" class="py-2 px-2 border-r border-radar-border text-center text-radar-accentText">KODE TP ${tpNum}</th>`;
+    }
+
+    function buildTPSubHeader1(tpNum) {
+      return `
+        <th colspan="2" class="py-1.5 px-1 border-r border-radar-border text-center text-radar-text">S${tpNum}</th>
+        <th colspan="2" class="py-1.5 px-1 border-r border-radar-border text-center text-radar-muted">R${tpNum}</th>
+        <th rowspan="2" class="py-1.5 px-2 border-r border-radar-border text-center text-radar-accentText">NA</th>
+      `;
+    }
+
+    function buildTPSubHeader2() {
+      return `
+        <th class="py-1 px-1 border-r border-radar-border text-center w-11">I</th>
+        <th class="py-1 px-1 border-r border-radar-border text-center w-11">II</th>
+        <th class="py-1 px-1 border-r border-radar-border text-center w-11">I</th>
+        <th class="py-1 px-1 border-r border-radar-border text-center w-11">II</th>
+      `;
+    }
+
+    function renderSpreadsheetTable(enrichedRows, isEditable = true) {
+      const thead = document.getElementById('grade-table-head');
+      const tbody = document.getElementById('grade-table-body');
+      if (!thead || !tbody) return;
+
+      const mode = appState.sheetViewMode;
+      const showTP12 = mode === 'all' || mode === 'tp12';
+      const showTP34 = mode === 'all' || mode === 'tp34';
+      const showSummaryCols = mode === 'all' || mode === 'ringkasan';
+
+      thead.innerHTML = `
+        <tr class="bg-radar-bg/95 border-b border-radar-border text-[10px] font-bold uppercase tracking-wider text-radar-muted">
+          <th rowspan="3" class="py-2.5 px-2.5 border-r border-radar-border text-center w-10">NO</th>
+          <th rowspan="3" class="py-2.5 px-3 border-r border-radar-border min-w-[180px]">MATA PELAJARAN</th>
+          <th rowspan="3" class="py-2.5 px-2 border-r border-radar-border text-center w-14">KKTP</th>
+          ${showTP12 ? buildTPHeaderGroup(1) + buildTPHeaderGroup(2) : ''}
+          ${showTP34 ? buildTPHeaderGroup(3) + buildTPHeaderGroup(4) : ''}
+          ${showSummaryCols ? `
+            <th rowspan="3" class="py-2.5 px-2 border-r border-radar-border text-center w-24">SISA PH</th>
+            <th rowspan="3" class="py-2.5 px-2 border-r border-radar-border text-center w-24">SISA TUGAS</th>
+            <th rowspan="3" class="py-2.5 px-2 border-r border-radar-border text-center w-20">RATA-RATA</th>
+            <th rowspan="3" class="py-2.5 px-2 border-r border-radar-border text-center w-20 text-radar-accentText">TARGET AKHIR</th>
+            <th rowspan="3" class="py-2.5 px-2 border-r border-radar-border text-center w-24 text-radar-accentText">MIN. SISA PH/TUGAS</th>
+          ` : ''}
+          ${isEditable ? `<th rowspan="3" class="py-2.5 px-2 text-center w-10">AKSI</th>` : ''}
+        </tr>
+        <tr class="bg-radar-bg/85 border-b border-radar-border text-[9px] font-bold">
+          ${showTP12 ? buildTPSubHeader1(1) + buildTPSubHeader1(2) : ''}
+          ${showTP34 ? buildTPSubHeader1(3) + buildTPSubHeader1(4) : ''}
+        </tr>
+        <tr class="bg-radar-bg/75 border-b border-radar-border text-[9px] font-mono text-radar-muted">
+          ${showTP12 ? buildTPSubHeader2() + buildTPSubHeader2() : ''}
+          ${showTP34 ? buildTPSubHeader2() + buildTPSubHeader2() : ''}
+        </tr>
+      `;
+
+      const totalColSpan = (isEditable ? 4 : 3) + (showTP12 ? 10 : 0) + (showTP34 ? 10 : 0) + (showSummaryCols ? 5 : 0);
+
+      const renderScoreInput = (row, tpKey, field, isRemedial = false) => {
+        const val = row[tpKey] ? row[tpKey][field] : null;
+        const displayVal = val !== null && val !== undefined ? val : '';
+        const kktpVal = Number(row.kktp) || 75;
+        const isBelowKKTP = val !== null && val !== undefined && Number(val) < kktpVal;
+        const textColor = isBelowKKTP
+          ? 'score-below-kktp'
+          : isRemedial
+            ? 'text-radar-muted'
+            : 'text-radar-text font-semibold';
+        if (!isEditable) {
+          return `
+            <td class="py-2 px-1 border-r border-radar-border text-center w-11 font-mono text-xs ${textColor} ${isBelowKKTP ? 'cell-below-kktp' : 'opacity-80'}">
+              ${displayVal !== '' ? displayVal : ''}
+            </td>
+          `;
+        }
+        return `
+          <td class="p-0 border-r border-radar-border text-center w-11 ${isBelowKKTP ? 'cell-below-kktp' : ''}">
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value="${displayVal}"
+              onchange="updateCellScore(${row.id}, '${tpKey}', '${field}', this.value)"
+              class="w-11 py-2 px-1 bg-transparent text-center font-mono text-xs ${textColor} focus:bg-radar-accent/15 focus:outline-none"
+            />
+          </td>
+        `;
+      };
+
+      const renderTPBlock = (row, tpKey) => {
+        const kktpVal = Number(row.kktp) || 75;
+        const na = computeTPScore(row[tpKey], kktpVal);
+        const naText = na !== null ? na.toFixed(2) : '—';
+        const isNaBelowKKTP = na !== null && Number(na) < kktpVal;
+        const naColor = na === null
+          ? 'text-radar-muted'
+          : isNaBelowKKTP
+            ? 'score-below-kktp cell-below-kktp'
+            : 'text-radar-accentText font-bold';
+        return `
+          ${renderScoreInput(row, tpKey, 's1', false)}
+          ${renderScoreInput(row, tpKey, 's2', false)}
+          ${renderScoreInput(row, tpKey, 'r1', true)}
+          ${renderScoreInput(row, tpKey, 'r2', true)}
+          <td class="py-2 px-2 border-r border-radar-border text-center font-mono text-xs ${naColor}">
+            ${naText}
+          </td>
+        `;
+      };
+
+      let lastGroup = '';
+      let mainRowCounter = 0;
+      let subRowCounter = 0;
+      const bodyHtml = [];
+
+      enrichedRows.forEach((row) => {
+        const groupText = String(row.group || '').trim();
+        const isLetteredSection = /^[A-Z]\.\s*/i.test(groupText);
+
+        if (groupText && groupText !== lastGroup) {
+          lastGroup = groupText;
+          subRowCounter = 0;
+
+          if (isLetteredSection) {
+            const letterPrefix = groupText.match(/^([A-Z]\.)\s*(.*)$/i);
+            const secCode = letterPrefix ? letterPrefix[1].toUpperCase() : '';
+            const secTitle = letterPrefix ? letterPrefix[2] : groupText;
+            bodyHtml.push(`
+              <tr class="bg-radar-elevated/80 border-b border-radar-border">
+                <td class="py-2 px-2.5 border-r border-radar-border text-center font-mono font-bold text-radar-accentText">${secCode}</td>
+                <td colspan="${totalColSpan - 1}" class="py-2 px-3 font-bold uppercase tracking-wider text-xs text-radar-accentText">${secTitle}</td>
+              </tr>
+            `);
+          } else {
+            mainRowCounter++;
+            const groupNo = groupText.toUpperCase().includes('ALAM')
+              ? '5'
+              : groupText.toUpperCase().includes('SOSIAL')
+                ? '6'
+                : String(mainRowCounter);
+            bodyHtml.push(`
+              <tr class="bg-radar-elevated/80 border-b border-radar-border">
+                <td class="py-2 px-2.5 border-r border-radar-border text-center font-mono font-bold text-radar-accentText">${groupNo}</td>
+                <td colspan="${totalColSpan - 1}" class="py-2 px-3 font-bold uppercase tracking-wider text-xs text-radar-accentText">${groupText}</td>
+              </tr>
+            `);
+          }
+        }
+
+        let rowNumberDisplay = '';
+        if (groupText) {
+          subRowCounter++;
+          const rawNo = String(row.no || '').trim();
+          if (isLetteredSection) {
+            rowNumberDisplay = /^\d+$/.test(rawNo) ? rawNo : String(subRowCounter);
+          } else {
+            rowNumberDisplay = /^[a-zA-Z]\.?$/.test(rawNo)
+              ? (rawNo.endsWith('.') ? rawNo.toLowerCase() : `${rawNo.toLowerCase()}.`)
+              : `${String.fromCharCode(96 + subRowCounter)}.`;
+          }
+        } else {
+          lastGroup = '';
+          mainRowCounter++;
+          const rawMain = String(row.no || '').trim();
+          rowNumberDisplay = /^\d+$/.test(rawMain) ? rawMain : String(mainRowCounter);
+        }
+        const kktpVal = Number(row.kktp) || 75;
+        const belowKKTP = Number(row.currentAvg) < kktpVal;
+        const reqText = !isEditable || row.reqRemainingScore === null ? '—' : row.reqRemainingScore.toFixed(2);
+        const reqColor = !isEditable || row.reqRemainingScore === null
+          ? 'text-radar-muted'
+          : row.reqRemainingScore >= 96
+            ? 'text-radar-secondary font-bold'
+            : 'text-radar-accentText font-bold';
+
+        bodyHtml.push(`
+          <tr class="border-b border-radar-border hover:bg-radar-elevated/40 transition-colors">
+            <td class="py-2 px-2.5 border-r border-radar-border text-center font-mono text-radar-muted">${rowNumberDisplay}</td>
+            <td class="py-2 px-3 border-r border-radar-border font-semibold text-radar-text ${groupText && !isLetteredSection ? 'pl-6' : ''}">${row.name}</td>
+            <td class="py-2 px-2 border-r border-radar-border text-center font-mono text-radar-muted">${row.kktp}</td>
+
+            ${showTP12 ? renderTPBlock(row, 'tp1') + renderTPBlock(row, 'tp2') : ''}
+            ${showTP34 ? renderTPBlock(row, 'tp3') + renderTPBlock(row, 'tp4') : ''}
+
+            ${showSummaryCols ? `
+              <!-- Sisa PH per Mapel -->
+              <td class="py-2 px-1.5 border-r border-radar-border text-center">
+                ${isEditable ? `
+                  <div class="inline-flex items-center gap-1 bg-radar-bg/80 border border-radar-border rounded-lg px-1 py-0.5">
+                    <button
+                      type="button"
+                      onclick="adjustRowRemaining(${row.id}, 'remPH', -1)"
+                      class="w-5 h-5 rounded hover:bg-radar-elevated text-radar-muted hover:text-radar-text flex items-center justify-center"
+                    >−</button>
+                    <span class="w-4 text-center font-mono font-bold text-[11px] text-radar-text">${row.remPH}</span>
+                    <button
+                      type="button"
+                      onclick="adjustRowRemaining(${row.id}, 'remPH', 1)"
+                      class="w-5 h-5 rounded hover:bg-radar-elevated text-radar-accentText flex items-center justify-center"
+                    >+</button>
+                  </div>
+                ` : `<span class="font-mono text-radar-muted">—</span>`}
+              </td>
+
+              <!-- Sisa Tugas per Mapel -->
+              <td class="py-2 px-1.5 border-r border-radar-border text-center">
+                ${isEditable ? `
+                  <div class="inline-flex items-center gap-1 bg-radar-bg/80 border border-radar-border rounded-lg px-1 py-0.5">
+                    <button
+                      type="button"
+                      onclick="adjustRowRemaining(${row.id}, 'remTugas', -1)"
+                      class="w-5 h-5 rounded hover:bg-radar-elevated text-radar-muted hover:text-radar-text flex items-center justify-center"
+                    >−</button>
+                    <span class="w-4 text-center font-mono font-bold text-[11px] text-radar-text">${row.remTugas}</span>
+                    <button
+                      type="button"
+                      onclick="adjustRowRemaining(${row.id}, 'remTugas', 1)"
+                      class="w-5 h-5 rounded hover:bg-radar-elevated text-radar-accentText flex items-center justify-center"
+                    >+</button>
+                  </div>
+                ` : `<span class="font-mono text-radar-muted">—</span>`}
+              </td>
+
+              <!-- Rata-Rata Saat Ini -->
+              <td class="py-2 px-2 border-r border-radar-border text-center font-mono font-bold ${belowKKTP ? 'score-below-kktp cell-below-kktp' : 'text-radar-text'}">
+                ${row.currentAvg.toFixed(2)}
+              </td>
+
+              <!-- Target Akhir Mapel -->
+              <td class="py-2 px-2 border-r border-radar-border text-center font-mono font-bold ${isEditable ? 'text-radar-accentText' : 'text-radar-muted'}">
+                ${isEditable ? row.targetFinal.toFixed(2) : '—'}
+              </td>
+
+              <!-- Min. Sisa PH/Tugas -->
+              <td class="py-2 px-2 border-r border-radar-border text-center font-mono ${reqColor}">
+                ${reqText}
+              </td>
+            ` : ''}
+
+            ${isEditable ? `
+              <td class="py-2 px-2 text-center">
+                <button
+                  type="button"
+                  onclick="deleteSubjectRow(${row.id})"
+                  title="Hapus Mapel"
+                  class="p-1 rounded-lg text-radar-muted hover:text-radar-danger hover:bg-radar-danger/10"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </td>
+            ` : ''}
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = bodyHtml.join('');
+      safeCreateIcons();
+    }
+
+    // =========================================================================
+    // 8. VISION REPORT SCANNER (GEMINI 3 FLASH VISION + SEPARATE TABS)
+    // =========================================================================
+    const lightboxState = {
+      reportId: null,
+      zoom: 1
+    };
+
+    function handleDropzoneClick(e) {
+      if (e && (e.target.closest('[data-rapor-thumb]') || e.target.closest('[data-add-rapor-tile]'))) {
+        return;
+      }
+      if (appState.reports.length >= 4) {
+        showToast('Maksimal 4 foto rapor sudah terunggah.', 'info');
+        return;
+      }
+      document.getElementById('rapor-file-input').click();
+    }
+
+    function triggerAddRaporPhoto(e) {
+      if (e) e.stopPropagation();
+      if (appState.reports.length >= 4) {
+        showToast('Maksimal 4 foto rapor sudah terunggah.', 'info');
+        return;
+      }
+      document.getElementById('rapor-file-input').click();
+    }
+
+    function openRaporLightbox(e, reportId) {
+      if (e) e.stopPropagation();
+      const rep = appState.reports.find((r) => r.id === reportId);
+      if (!rep) return;
+
+      lightboxState.reportId = rep.id;
+      lightboxState.zoom = 1;
+
+      const modal = document.getElementById('rapor-lightbox-modal');
+      const img = document.getElementById('rapor-lightbox-img');
+      const title = document.getElementById('rapor-lightbox-title');
+      const prevBtn = document.getElementById('rapor-lightbox-prev');
+      const nextBtn = document.getElementById('rapor-lightbox-next');
+
+      if (!modal || !img) return;
+
+      img.src = rep.dataUrl;
+      if (title) {
+        title.textContent = `Rapor Tengah Semester — Sem ${rep.academicSemester} (${rep.gradeLevel}-${rep.classSection})`;
+      }
+
+      const hasMultiple = appState.reports.length > 1;
+      if (prevBtn) prevBtn.classList.toggle('hidden', !hasMultiple);
+      if (nextBtn) nextBtn.classList.toggle('hidden', !hasMultiple);
+
+      applyLightboxZoom();
+      modal.classList.remove('hidden');
+      safeCreateIcons();
+    }
+
+    function closeRaporLightbox() {
+      const modal = document.getElementById('rapor-lightbox-modal');
+      if (modal) modal.classList.add('hidden');
+      lightboxState.reportId = null;
+      lightboxState.zoom = 1;
+    }
+
+    function applyLightboxZoom() {
+      const img = document.getElementById('rapor-lightbox-img');
+      const label = document.getElementById('rapor-lightbox-zoom-label');
+      if (!img) return;
+
+      const z = lightboxState.zoom;
+      if (label) label.textContent = `${Math.round(z * 100)}%`;
+
+      if (z <= 1) {
+        img.style.width = '';
+        img.style.maxWidth = '100%';
+        img.style.maxHeight = '72vh';
+        img.classList.remove('cursor-zoom-out');
+        img.classList.add('cursor-zoom-in');
+      } else {
+        img.style.maxWidth = 'none';
+        img.style.maxHeight = 'none';
+        img.style.width = `${Math.round(z * 680)}px`;
+        img.classList.remove('cursor-zoom-in');
+        img.classList.add('cursor-zoom-out');
+      }
+    }
+
+    function adjustLightboxZoom(delta) {
+      lightboxState.zoom = Math.min(2.75, Math.max(1, Number((lightboxState.zoom + delta).toFixed(2))));
+      applyLightboxZoom();
+    }
+
+    function resetLightboxZoom() {
+      lightboxState.zoom = 1;
+      applyLightboxZoom();
+    }
+
+    function toggleLightboxClickZoom() {
+      lightboxState.zoom = lightboxState.zoom > 1 ? 1 : 1.75;
+      applyLightboxZoom();
+    }
+
+    function navigateLightboxReport(dir) {
+      if (appState.reports.length <= 1) return;
+      const sorted = [...appState.reports].sort((a, b) => a.academicSemester - b.academicSemester);
+      const currIdx = sorted.findIndex((r) => r.id === lightboxState.reportId);
+      const nextIdx = (currIdx + dir + sorted.length) % sorted.length;
+      openRaporLightbox(null, sorted[nextIdx].id);
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('rapor-dropzone').classList.add('border-radar-accent', 'bg-radar-accent/10');
+    }
+
+    function handleDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('rapor-dropzone').classList.remove('border-radar-accent', 'bg-radar-accent/10');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('rapor-dropzone').classList.remove('border-radar-accent', 'bg-radar-accent/10');
+      const files = Array.from(e.dataTransfer.files || []).filter((f) => f.type.startsWith('image/'));
+      if (files.length > 0) {
+        processRaporFiles(files.slice(0, 4));
+      }
+    }
+
+    function handleRaporUpload(e) {
+      const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+      if (files.length > 0) {
+        processRaporFiles(files.slice(0, 4));
+      }
+      e.target.value = '';
+    }
+
+    function computeImageFingerprint(dataUrl) {
+      const len = dataUrl.length;
+      let hash = 2166136261;
+      const step = Math.max(1, Math.floor(len / 4000));
+      for (let i = 0; i < len; i += step) {
+        hash ^= dataUrl.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return `${len}_${hash >>> 0}`;
+    }
+
+    function prepareImageForVision(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const originalDataUrl = reader.result;
+          const img = new Image();
+          img.onerror = () => resolve({ previewUrl: originalDataUrl, visionDataUrl: originalDataUrl, width: 0, height: 0 });
+          img.onload = () => {
+            const origW = img.width;
+            const origH = img.height;
+            const maxDim = 1800;
+            let w = origW;
+            let h = origH;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const visionDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+            resolve({ previewUrl: originalDataUrl, visionDataUrl, width: origW, height: origH });
+          };
+          img.src = originalDataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function resolveAccurateGradeAndSemester(rawGrade, rawMidSem, rawAcademicSem, fileName, existingReports) {
+      const upperGrade = String(rawGrade || '').toUpperCase().replace(/\s+/g, ' ');
+      const lowerFile = String(fileName || '').toLowerCase();
+
+      // Detect Class Grade Level (Check XI before X so "XI" is never misread as "X")
+      let gradeLevel = '';
+      if (/\bXII\b/.test(upperGrade) || upperGrade.includes('XII') || upperGrade.includes('12')) {
+        gradeLevel = 'XII';
+      } else if (/\bXI\b/.test(upperGrade) || upperGrade.includes('XI') || upperGrade.includes('11') || upperGrade.includes('FASE F')) {
+        gradeLevel = 'XI';
+      } else if (/\bX\b/.test(upperGrade) || upperGrade.includes('X -') || upperGrade.includes('X-') || upperGrade.includes('X.') || upperGrade.includes('X ') || upperGrade.includes('10') || upperGrade.includes('FASE E')) {
+        gradeLevel = 'X';
+      } else if (lowerFile.includes('xi') || lowerFile.includes('sem 3') || lowerFile.includes('sem3') || lowerFile.includes('sem 4') || lowerFile.includes('sem4')) {
+        gradeLevel = 'XI';
+      } else if (lowerFile.includes('x') || lowerFile.includes('sem 1') || lowerFile.includes('sem1') || lowerFile.includes('sem 2') || lowerFile.includes('sem2')) {
+        gradeLevel = 'X';
+      }
+
+      const acadRaw = Number(rawAcademicSem);
+      const midRaw = Number(rawMidSem);
+
+      // Handle cases where report card writes "Kelas / Semester : XI 4 / 3" (semester 3 or 4 directly)
+      const effectiveAcad = [1, 2, 3, 4].includes(acadRaw)
+        ? acadRaw
+        : [3, 4].includes(midRaw)
+          ? midRaw
+          : null;
+
+      if (effectiveAcad !== null) {
+        const resolvedGrade = gradeLevel || (effectiveAcad >= 3 ? 'XI' : 'X');
+        const resolvedMid = effectiveAcad % 2 === 0 ? 2 : 1;
+        const finalAcademic = resolvedGrade === 'XI'
+          ? (resolvedMid === 2 ? 4 : 3)
+          : (resolvedMid === 2 ? 2 : 1);
+        return { gradeLevel: resolvedGrade, midSemester: resolvedMid, academicSemester: finalAcademic };
+      }
+
+      let midSem = (midRaw === 1 || midRaw === 2) ? midRaw : null;
+      if (midSem === null) {
+        if (lowerFile.includes('sem 4') || lowerFile.includes('sem4') || lowerFile.includes('sem 2') || lowerFile.includes('sem2') || lowerFile.includes('genap')) {
+          midSem = 2;
+        } else if (lowerFile.includes('sem 3') || lowerFile.includes('sem3') || lowerFile.includes('sem 1') || lowerFile.includes('sem1') || lowerFile.includes('ganjil')) {
+          midSem = 1;
+        } else {
+          const usedSems = existingReports.map((r) => r.academicSemester);
+          const nextUnused = [1, 2, 3, 4].find((s) => !usedSems.includes(s)) || 1;
+          midSem = nextUnused % 2 === 0 ? 2 : 1;
+          if (!gradeLevel) gradeLevel = nextUnused >= 3 ? 'XI' : 'X';
+        }
+      }
+
+      const finalGrade = gradeLevel || 'XI';
+      // SMA Curriculum Mapping:
+      // Kelas X Mid Sem 1 -> Sem 1 | Kelas X Mid Sem 2 -> Sem 2
+      // Kelas XI Mid Sem 1 -> Sem 3 | Kelas XI Mid Sem 2 -> Sem 4
+      const academicSemester = finalGrade === 'X'
+        ? (midSem === 2 ? 2 : 1)
+        : (midSem === 2 ? 4 : 3);
+
+      return { gradeLevel: finalGrade, midSemester: midSem, academicSemester };
+    }
+
+    function standardizeSubjectName(rawName, idx = 0) {
+      const clean = normalizeSubjectLabel(rawName || `Mata Pelajaran ${idx + 1}`);
+      const lower = clean.toLowerCase();
+      if (lower.startsWith('pendidikan agama') || lower === 'pak') {
+        return 'PAK';
+      }
+      if (
+        lower.startsWith('pendidikan jasmani') ||
+        lower.includes('olahraga dan kesehatan') ||
+        lower.includes('olahraga, dan kesehatan') ||
+        lower === 'penjasorkes' ||
+        lower === 'pjok'
+      ) {
+        return 'PJOK';
+      }
+      return clean;
+    }
+
+    function normalizeScannedRow(item, idx) {
+      const mapTP = (tp) => ({
+        s1: normalizeNumOrNull(tp && tp.s1),
+        s2: normalizeNumOrNull(tp && tp.s2),
+        r1: normalizeNumOrNull(tp && tp.r1),
+        r2: normalizeNumOrNull(tp && tp.r2),
+        na: normalizeNumOrNull(tp && tp.na)
+      });
+      const parsedKktp = normalizeNumOrNull(item.kktp);
+      const validKktp = parsedKktp !== null && parsedKktp >= 60 ? parsedKktp : 75;
+      return {
+        id: Date.now() + idx * 31 + Math.floor(Math.random() * 1000),
+        no: String(item.no || '').trim(),
+        group: String(item.group || '').trim(),
+        name: standardizeSubjectName(item.name, idx),
+        kktp: validKktp,
+        remPH: 2,
+        remTugas: 2,
+        tp1: mapTP(item.tp1),
+        tp2: mapTP(item.tp2),
+        tp3: mapTP(item.tp3),
+        tp4: mapTP(item.tp4)
+      };
+    }
+
+    function getFallbackSubjectsForSemester(academicSem) {
+      const offset = (academicSem - 1) * 0.5;
+      const adj = (v) => (v === null ? null : Math.min(98, Math.round(v + offset)));
+      const baseList = [
+        { no: '1', group: '', name: 'PAK', kktp: 75, tp1: [87, null], tp2: [84, null], tp3: [null, null], tp4: [null, null] },
+        { no: '2', group: '', name: 'Pendidikan Pancasila', kktp: 75, tp1: [90, null], tp2: [88, null], tp3: [null, null], tp4: [null, null] },
+        { no: '3', group: '', name: 'Bahasa Indonesia', kktp: 75, tp1: [82, 85], tp2: [null, null], tp3: [null, null], tp4: [null, null] },
+        { no: '4', group: '', name: 'Matematika', kktp: 75, tp1: [94, 92], tp2: [null, null], tp3: [null, null], tp4: [null, null] },
+        { no: '5', group: 'ILMU PENGETAHUAN ALAM', name: 'Fisika', kktp: 75, tp1: [91, 86], tp2: [null, null], tp3: [null, null], tp4: [null, null] },
+        { no: '5', group: 'ILMU PENGETAHUAN ALAM', name: 'Kimia', kktp: 75, tp1: [92, 90], tp2: [null, null], tp3: [null, null], tp4: [null, null] },
+        { no: '5', group: 'ILMU PENGETAHUAN ALAM', name: 'Biologi', kktp: 75, tp1: [93, null], tp2: [null, null], tp3: [null, null], tp4: [null, null] },
+        { no: '6', group: 'ILMU PENGETAHUAN SOSIAL', name: 'Sosiologi', kktp: 75, tp1: [95, null], tp2: [null, null], tp3: [null, null], tp4: [null, null] },
+        { no: '6', group: 'ILMU PENGETAHUAN SOSIAL', name: 'Ekonomi', kktp: 75, tp1: [92, null], tp2: [95, null], tp3: [null, null], tp4: [null, null] },
+        { no: '6', group: 'ILMU PENGETAHUAN SOSIAL', name: 'Sejarah', kktp: 75, tp1: [83, 91], tp2: [null, null], tp3: [null, null], tp4: [null, null] },
+        { no: '6', group: 'ILMU PENGETAHUAN SOSIAL', name: 'Geografi', kktp: 75, tp1: [93, 92], tp2: [null, null], tp3: [null, null], tp4: [null, null] },
+        { no: '7', group: '', name: 'Bahasa Inggris', kktp: 75, tp1: [95, 88], tp2: [null, null], tp3: [null, null], tp4: [null, null] },
+        { no: '8', group: '', name: 'PJOK', kktp: 75, tp1: [96, null], tp2: [null, null], tp3: [null, null], tp4: [null, null] }
+      ];
+
+      return baseList.map((item, idx) => ({
+        id: Date.now() + idx * 19 + academicSem,
+        no: item.no,
+        group: item.group,
+        name: item.name,
+        kktp: item.kktp,
+        remPH: 2,
+        remTugas: 2,
+        tp1: { s1: adj(item.tp1[0]), s2: adj(item.tp1[1]), r1: null, r2: null },
+        tp2: { s1: adj(item.tp2[0]), s2: adj(item.tp2[1]), r1: null, r2: null },
+        tp3: { s1: adj(item.tp3[0]), s2: adj(item.tp3[1]), r1: null, r2: null },
+        tp4: { s1: adj(item.tp4[0]), s2: adj(item.tp4[1]), r1: null, r2: null }
+      }));
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(url, options);
+        if (res.ok) return res;
+        if (attempt === maxRetries) return res;
+        await new Promise((r) => setTimeout(r, delay));
+        delay *= 2;
+      }
+    }
+
+    async function extractRaporFromImage(visionDataUrl, fileName, existingReports) {
+      const base64Data = visionDataUrl.split(',')[1];
+      const mimeType = visionDataUrl.substring(visionDataUrl.indexOf(':') + 1, visionDataUrl.indexOf(';'));
+
+      const prompt = `Periksa gambar ini terlebih dahulu, lalu baca data Rapor Tengah Semester ("LAPORAN TENGAH SEMESTER HASIL PENCAPAIAN KOMPETENSI MURID / PESERTA DIDIK") jika valid.
+
+0. VALIDASI KRITERIA FOTO RAPOR (PENTING — JANGAN MENOLAK RAPOR YANG TERPOTONG TTD ATAU DALAM MAP PLASTIK!):
+- Foto rapor yang bagian bawahnya (area "Catatan Wali Kelas", "Mengetahui, Orang Tua / Wali", atau tanda tangan Wali Kelas) terpotong (cropped), atau foto rapor yang dimasukkan ke dalam map plastik bening sehingga ada sedikit pantulan cahaya (glare), **TETAP VALID** ("isValidReportCard" = true) selama tabel mata pelajaran dan angka-angka nilainya terlihat!
+- HANYA set "isValidReportCard" = false apabila gambar tersebut benar-benar BUKAN dokumen rapor/daftar nilai sekolah (misalnya foto selfie, wajah, pemandangan, hewan, makanan, struk belanja, chat, meme, halaman kosong) ATAU seluruh tabel nilainya benar-benar kabur/tidak terbaca sama sekali.
+
+1. IDENTITAS KELAS & SEMESTER (SANGAT PENTING!):
+- Lihat baris/kolom "Kelas" atau "Kelas / Semester" di pojok kanan atas rapor:
+  * Contoh format 1: "Kelas : XI - 5" dan "Semester : 1" -> gradeLevel = "XI", classSection = "5", midSemester = 1, academicSemester = 3.
+  * Contoh format 2: "Kelas / Semester : XI 4 / 3" -> artinya Kelas XI nomor 4, Semester 3 -> gradeLevel = "XI", classSection = "4", midSemester = 1, academicSemester = 3.
+  * Contoh format 3: "Kelas / Semester : X 2 / 2" -> artinya Kelas X nomor 2, Semester 2 -> gradeLevel = "X", classSection = "2", midSemester = 2, academicSemester = 2.
+- Aturan pemetaan tingkat & semester SMA:
+  * Kelas X Semester 1 -> academicSemester = 1 (midSemester = 1)
+  * Kelas X Semester 2 -> academicSemester = 2 (midSemester = 2)
+  * Kelas XI Semester 1 (atau tertulis "/ 3") -> academicSemester = 3 (midSemester = 1)
+  * Kelas XI Semester 2 (atau tertulis "/ 4") -> academicSemester = 4 (midSemester = 2)
+
+2. EKSTRAKSI NILAI MATA PELAJARAN (PLEK KETIPLEK & DESIMAL KOMA INDONESIA):
+- Rapor menggunakan koma desimal Indonesia (contoh: "82,00" = 82, "98,44" = 98.44, "85,60" = 85.6). Konversi koma menjadi titik desimal standar JSON tanpa mengubah nilainya!
+- Salin SEMUA nama mata pelajaran, nomor urut ("no"), KKTP, dan setiap angka nilai PERSIS 100% seperti tertulis di foto rapor, BAHKAN JIKA ADA ANGKA TYPO DI RAPOR atau nilai di bawah KKTP.
+- Jika sel kosong atau strip (-), isi dengan null.
+- Setiap KODE TP (TP 1, TP 2, TP 3, TP 4) memiliki kolom S (Sumatif: I dan II -> s1, s2), kolom R (Remedial: I dan II -> r1, r2), dan kolom NA (-> na). Ekstrak juga nilai kolom "na" masing-masing TP jika terisi di rapor!
+- Jika ada baris header kelompok seperti "A. Kelompok Mata Pelajaran Umum", "B. Kelompok Mata Pelajaran Pilihan", "ILMU PENGETAHUAN ALAM", atau "ILMU PENGETAHUAN SOSIAL", isi field "group" dengan teks header kelompok tersebut untuk semua mapel di bawahnya.`;
+
+      const tpSchema = {
+        type: "OBJECT",
+        properties: {
+          s1: { type: "NUMBER", nullable: true },
+          s2: { type: "NUMBER", nullable: true },
+          r1: { type: "NUMBER", nullable: true },
+          r2: { type: "NUMBER", nullable: true },
+          na: { type: "NUMBER", nullable: true }
+        }
+      };
+
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType, data: base64Data } }
+          ]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              isValidReportCard: { type: "BOOLEAN" },
+              rejectionReason: { type: "STRING" },
+              gradeLevel: { type: "STRING" },
+              classSection: { type: "STRING" },
+              midSemester: { type: "INTEGER" },
+              academicSemester: { type: "INTEGER" },
+              subjects: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    no: { type: "STRING" },
+                    group: { type: "STRING" },
+                    name: { type: "STRING" },
+                    kktp: { type: "NUMBER" },
+                    tp1: tpSchema,
+                    tp2: tpSchema,
+                    tp3: tpSchema,
+                    tp4: tpSchema
+                  },
+                  required: ["name", "kktp", "tp1", "tp2", "tp3", "tp4"]
+                }
+              }
+            },
+            required: ["isValidReportCard", "rejectionReason", "gradeLevel", "classSection", "midSemester", "subjects"]
+          }
+        }
+      };
+
+      try {
+        let response = null;
+
+        // 1. On Vercel (when frontend apiKey is empty), try the secure /api/scan serverless route first
+        if (!apiKey && window.location.protocol.startsWith('http')) {
+          try {
+            const proxyRes = await fetch('/api/scan', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (proxyRes.ok) {
+              response = proxyRes;
+            }
+          } catch (_) {
+            // Fall through to direct Gemini endpoint if /api/scan is not mounted
+          }
+        }
+
+        // 2. Direct Gemini API endpoint (used in Canvas preview or when apiKey is set)
+        if (!response) {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+          response = await fetchWithBackoff(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        }
+
+        if (!response || !response.ok) {
+          const status = response ? response.status : 'ERR';
+          if (!apiKey && (status === 400 || status === 403 || status === 404)) {
+            return {
+              isValid: false,
+              reason: 'API Key Gemini belum dikonfigurasi di Vercel. Tambahkan GEMINI_API_KEY di Environment Variables dan buat file api/scan.js.'
+            };
+          }
+          throw new Error(`HTTP ${status}`);
+        }
+
+        const data = await response.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(text);
+
+        if (!parsed.isValidReportCard || !Array.isArray(parsed.subjects) || parsed.subjects.length < 3) {
+          return {
+            isValid: false,
+            reason: (parsed.rejectionReason && parsed.rejectionReason.trim())
+              ? parsed.rejectionReason.trim()
+              : 'Foto tidak dapat diunggah karena tidak sesuai dengan kriteria foto rapor atau kurang jelas.'
+          };
+        }
+
+        const meta = resolveAccurateGradeAndSemester(
+          parsed.gradeLevel,
+          parsed.midSemester,
+          parsed.academicSemester,
+          fileName,
+          existingReports
+        );
+
+        const parsedSectionDigits = String(parsed.classSection || '').replace(/[^0-9]/g, '');
+        const gradeMatchSection = String(parsed.gradeLevel || '').match(/(?:XII|XI|X)[\s\-./]*(\d+)/i);
+        const rawSection = parsedSectionDigits || (gradeMatchSection ? gradeMatchSection[1] : '5');
+        const cleanedSection = extractNumericClassSection(rawSection);
+        const rows = parsed.subjects.map((item, idx) => normalizeScannedRow(item, idx));
+
+        return {
+          isValid: true,
+          gradeLevel: meta.gradeLevel,
+          classSection: cleanedSection,
+          midSemester: meta.midSemester,
+          academicSemester: meta.academicSemester,
+          rows
+        };
+      } catch (err) {
+        return {
+          isValid: false,
+          reason: 'Foto tidak dapat dipindai karena tidak sesuai kriteria foto rapor atau kurang jelas. Pastikan foto menampilkan tabel rapor dengan jelas.'
+        };
+      }
+    }
+
+    async function processRaporFiles(files) {
+      if (appState.reports.length >= 4) {
+        showToast('Maksimal 4 foto rapor sudah terunggah. Hapus salah satu foto terlebih dahulu.', 'error');
+        return;
+      }
+
+      document.getElementById('rapor-idle-state').classList.add('hidden');
+      document.getElementById('rapor-preview-state').classList.add('hidden');
+      document.getElementById('rapor-loading-state').classList.remove('hidden');
+
+      let addedCount = 0;
+
+      for (const file of files) {
+        if (appState.reports.length >= 4) break;
+        const { previewUrl, visionDataUrl, width, height } = await prepareImageForVision(file);
+
+        if (width > 0 && height > 0 && (width < 150 || height < 150)) {
+          showToast(`Foto "${file.name}" terlalu kecil/buram dan tidak sesuai kriteria foto rapor.`, 'error');
+          continue;
+        }
+
+        const fingerprint = computeImageFingerprint(previewUrl);
+
+        if (appState.reports.some((r) => r.fingerprint === fingerprint)) {
+          showToast(`Foto "${file.name}" sudah pernah diunggah (duplikat).`, 'error');
+          continue;
+        }
+
+        const result = await extractRaporFromImage(visionDataUrl, file.name, appState.reports);
+        if (!result.isValid) {
+          showToast(result.reason || `Foto "${file.name}" tidak sesuai dengan kriteria foto rapor.`, 'error');
+          continue;
+        }
+
+        const enriched = computeEnrichedRows(result.rows);
+        const avg = enriched.reduce((s, r) => s + r.currentAvg, 0) / Math.max(1, enriched.length);
+
+        const reportId = `rep_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+        const reportEntry = {
+          id: reportId,
+          uploadedAt: Date.now() + addedCount,
+          fingerprint,
+          dataUrl: previewUrl,
+          gradeLevel: result.gradeLevel,
+          classSection: result.classSection,
+          midSemester: result.midSemester,
+          academicSemester: result.academicSemester,
+          rows: result.rows,
+          average: avg
+        };
+
+        appState.reports.push(reportEntry);
+        appState.semesterSnapshots[result.academicSemester] = {
+          semester: result.academicSemester,
+          gradeLevel: result.gradeLevel,
+          classSection: result.classSection,
+          rows: result.rows,
+          average: avg
+        };
+
+        addedCount++;
+      }
+
+      document.getElementById('rapor-loading-state').classList.add('hidden');
+
+      const recentReport = getMostRecentReport();
+      if (recentReport) {
+        selectReportTab(recentReport.id);
+      } else {
+        renderUploadedThumbnails();
+        syncScanVisibility();
+      }
+
+      if (addedCount > 0) {
+        showToast(`${addedCount} rapor berhasil dipindai!`, 'success');
+      }
+    }
+
+    function selectReportTab(reportId) {
+      const target = appState.reports.find((r) => r.id === reportId);
+      const recentReport = getMostRecentReport();
+      if (!target || !recentReport) return;
+
+      appState.activeReportId = target.id;
+      appState.hasScanned = true;
+      appState.rows = target.rows;
+
+      // Student's current class & semester status ALWAYS reflects the most recent report card
+      appState.gradeLevel = recentReport.gradeLevel;
+      appState.classSection = recentReport.classSection;
+      appState.activeMidSemester = recentReport.midSemester;
+      appState.activeSemesterTab = recentReport.academicSemester;
+      appState.latestUploadedSemester = recentReport.academicSemester;
+
+      document.getElementById('dash-grade-prefix').textContent = recentReport.gradeLevel;
+      document.getElementById('dash-class-section').value = recentReport.classSection;
+      syncClassSectionInputWidth(recentReport.classSection);
+
+      renderUploadedThumbnails();
+      syncScanVisibility();
+      recalculateSpreadsheet();
+    }
+
+    function removeScannedPhoto(e, reportId) {
+      if (e) e.stopPropagation();
+      const targetReport = appState.reports.find((r) => r.id === reportId);
+      if (!targetReport) return;
+
+      appState.reports = appState.reports.filter((r) => r.id !== reportId);
+
+      // Rebuild semesterSnapshots from remaining reports
+      appState.semesterSnapshots = {};
+      appState.reports.forEach((rep) => {
+        appState.semesterSnapshots[rep.academicSemester] = {
+          semester: rep.academicSemester,
+          gradeLevel: rep.gradeLevel,
+          classSection: rep.classSection,
+          rows: rep.rows,
+          average: rep.average
+        };
+      });
+
+      if (appState.reports.length === 0) {
+        appState.hasScanned = false;
+        appState.activeReportId = null;
+        appState.rows = [];
+        appState.activeSemesterTab = 1;
+        appState.activeMidSemester = 1;
+        appState.latestUploadedSemester = 1;
+        renderUploadedThumbnails();
+        syncScanVisibility();
+        recalculateSpreadsheet();
+      } else {
+        const nextRecent = getMostRecentReport();
+        const nextActive = appState.reports.find((r) => r.id === appState.activeReportId) || nextRecent;
+        selectReportTab(nextActive.id);
+      }
+
+      saveCurrentAccountState();
+      showToast('Foto rapor dihapus.', 'info');
+    }
+
+    function renderUploadedThumbnails() {
+      const idle = document.getElementById('rapor-idle-state');
+      const preview = document.getElementById('rapor-preview-state');
+      const grid = document.getElementById('rapor-thumbnails-grid');
+
+      if (appState.reports.length === 0) {
+        idle.classList.remove('hidden');
+        preview.classList.add('hidden');
+        return;
+      }
+
+      idle.classList.add('hidden');
+      preview.classList.remove('hidden');
+
+      const sortedReports = [...appState.reports].sort((a, b) => a.academicSemester - b.academicSemester);
+
+      const thumbsHtml = sortedReports.map((rep) => {
+        return `
+          <div
+            data-rapor-thumb="${rep.id}"
+            onclick="openRaporLightbox(event, '${rep.id}')"
+            title="Klik untuk melihat foto full rapor Sem ${rep.academicSemester}"
+            class="group relative w-[68px] h-[86px] rounded-xl overflow-hidden border border-radar-border hover:border-radar-accent bg-radar-surface cursor-zoom-in transition-colors"
+          >
+            <img src="${rep.dataUrl}" alt="Sem ${rep.academicSemester}" class="w-full h-full object-cover" />
+            <div class="opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute inset-0 bg-black/45 flex items-center justify-center pointer-events-none">
+              <i data-lucide="zoom-in" class="w-4 h-4 text-white"></i>
+            </div>
+            <span class="absolute bottom-0 inset-x-0 bg-black/80 text-[9px] font-mono font-bold text-radar-accentText py-0.5 text-center">
+              Sem ${rep.academicSemester}
+            </span>
+            <button
+              type="button"
+              onclick="removeScannedPhoto(event, '${rep.id}')"
+              title="Hapus Foto Ini"
+              class="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-black/85 hover:bg-radar-danger border border-white/25 text-white flex items-center justify-center text-xs font-bold leading-none"
+            >×</button>
+          </div>
+        `;
+      }).join('');
+
+      const addTileHtml = appState.reports.length < 4
+        ? `
+          <div
+            data-add-rapor-tile="true"
+            onclick="triggerAddRaporPhoto(event)"
+            title="Tambah Foto Rapor"
+            class="w-[68px] h-[86px] rounded-xl border border-dashed border-radar-border hover:border-radar-accent bg-radar-elevated/60 hover:bg-radar-elevated flex flex-col items-center justify-center gap-1 text-radar-muted hover:text-radar-accentText cursor-pointer transition-colors"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="text-[9.5px] font-semibold leading-tight">Tambah</span>
+          </div>
+        `
+        : '';
+
+      grid.innerHTML = thumbsHtml + addTileHtml;
+      safeCreateIcons();
+    }
+
+    function syncScanVisibility() {
+      const sheetContainer = document.getElementById('spreadsheet-container');
+      const toolbar = document.getElementById('spreadsheet-toolbar');
+      const sheetTabsContainer = document.getElementById('spreadsheet-report-tabs');
+      const sheetTitleEl = document.getElementById('spreadsheet-title');
+      const sheetDescEl = document.getElementById('spreadsheet-desc');
+      const readonlyBadge = document.getElementById('spreadsheet-readonly-badge');
+      const classPill = document.getElementById('dash-class-pill');
+      const semBadge = document.getElementById('dash-semester-badge');
+      const radarLegend = document.getElementById('radar-legend-pills');
+      const trendSubtitle = document.getElementById('trend-subtitle');
+      const trendChartContainer = document.getElementById('trend-chart-container');
+
+      const activeReport = appState.reports.find((r) => r.id === appState.activeReportId);
+      const recentReport = getMostRecentReport();
+
+      if (appState.hasScanned && activeReport && recentReport && appState.rows.length > 0) {
+        sheetContainer.classList.remove('hidden');
+        toolbar.classList.remove('hidden');
+        toolbar.classList.add('flex');
+
+        if (classPill) classPill.classList.remove('hidden');
+        if (semBadge) semBadge.classList.remove('hidden');
+        if (radarLegend) radarLegend.classList.remove('hidden');
+        if (trendSubtitle) trendSubtitle.classList.remove('hidden');
+        if (trendChartContainer) trendChartContainer.classList.remove('hidden');
+
+        // Top identity bar reflects the most recent report card (Sem 1..4)
+        document.getElementById('dash-semester-badge').textContent = `Sem ${recentReport.academicSemester}`;
+        document.getElementById('kpi-current-label').textContent = appState.reports.length === 1
+          ? `RATA-RATA SEM ${recentReport.academicSemester}`
+          : `RATA-RATA (${appState.reports.length} SEM)`;
+
+        if (sheetTitleEl) {
+          sheetTitleEl.textContent = `Spreadsheet Nilai Mid Semester ${activeReport.academicSemester}`;
+        }
+
+        const isMostRecentActive = activeReport.id === recentReport.id;
+        if (sheetDescEl) {
+          sheetDescEl.classList.remove('hidden');
+          sheetDescEl.textContent = isMostRecentActive
+            ? 'Klik langsung pada sel nilai di tabel untuk mengedit jika terdapat ketidaksesuaian dengan foto rapor asli.'
+            : 'Mode arsip hanya lihat — hanya rapor semester terbaru yang dapat diedit langsung pada sel tabel.';
+        }
+        if (readonlyBadge) {
+          readonlyBadge.classList.toggle('hidden', isMostRecentActive);
+        }
+
+        // Render Separate Tabs in Spreadsheet Section When > 1 Report Card Uploaded (Leftmost = Sem 1, Rightmost = Sem 4)
+        if (appState.reports.length > 1) {
+          sheetTabsContainer.classList.remove('hidden');
+          const sortedReports = [...appState.reports].sort((a, b) => a.academicSemester - b.academicSemester);
+          sheetTabsContainer.innerHTML = sortedReports.map((rep) => {
+            const isActive = rep.id === activeReport.id;
+            const isRecent = rep.id === recentReport.id;
+            return `
+              <button
+                type="button"
+                onclick="selectReportTab('${rep.id}')"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold border inline-flex items-center gap-1.5 transition-all ${
+                  isActive
+                    ? 'bg-radar-accent text-radar-accentFg border-white/30 shadow-[0_0_16px_-4px_var(--radar-glow)]'
+                    : 'bg-radar-bg/80 border-radar-border text-radar-muted hover:text-radar-text hover:border-radar-accent/50'
+                }"
+              >
+                <span>Sem ${rep.academicSemester}</span>
+                ${!isRecent ? `<i data-lucide="lock" class="w-3 h-3 opacity-75"></i>` : ''}
+              </button>
+            `;
+          }).join('');
+        } else {
+          sheetTabsContainer.classList.add('hidden');
+          sheetTabsContainer.innerHTML = '';
+        }
+      } else {
+        sheetContainer.classList.add('hidden');
+        toolbar.classList.add('hidden');
+        toolbar.classList.remove('flex');
+        sheetTabsContainer.classList.add('hidden');
+        if (readonlyBadge) readonlyBadge.classList.add('hidden');
+        if (sheetTitleEl) sheetTitleEl.textContent = 'Spreadsheet Nilai Mid Semester';
+        if (sheetDescEl) sheetDescEl.classList.add('hidden');
+        if (classPill) classPill.classList.add('hidden');
+        if (semBadge) semBadge.classList.add('hidden');
+        if (radarLegend) radarLegend.classList.add('hidden');
+        if (trendSubtitle) trendSubtitle.classList.add('hidden');
+        if (trendChartContainer) trendChartContainer.classList.add('hidden');
+        document.getElementById('kpi-current-label').textContent = 'RATA-RATA';
+        document.getElementById('kpi-current-avg').textContent = '—';
+      }
+      safeCreateIcons();
+    }
+
+    function copySpreadsheetToClipboard() {
+      if (!appState.hasScanned || appState.rows.length === 0) {
+        showToast('Belum ada data tabel untuk disalin.', 'error');
+        return;
+      }
+
+      const enriched = computeEnrichedRows(appState.rows);
+      const lines = [
+        ['NO', 'MATA PELAJARAN', 'KKTP', 'SISA PH', 'SISA TUGAS', 'RATA-RATA', 'TARGET AKHIR', 'MIN. SISA PH/TUGAS'].join('\t')
+      ];
+
+      enriched.forEach((r, idx) => {
+        const minReq = r.reqRemainingScore === null ? '-' : r.reqRemainingScore.toFixed(2);
+        lines.push([
+          idx + 1,
+          r.name,
+          r.kktp,
+          r.remPH,
+          r.remTugas,
+          r.currentAvg.toFixed(2),
+          r.targetFinal.toFixed(2),
+          minReq
+        ].join('\t'));
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Tabel nilai berhasil disalin ke clipboard!', 'success');
+      } catch (err) {
+        showToast('Gagal menyalin tabel.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE MULTI-AXIS DIAGRAM RADAR & SEMESTER 1-4 TREND CHART
+    // =========================================================================
+    function formatRadarScore(val) {
+      const num = Number(val) || 0;
+      return Math.abs(num - Math.round(num)) < 0.05 ? String(Math.round(num)) : num.toFixed(1);
+    }
+
+    function showRadarHoverTooltip(name, currentAvg, targetFinal) {
+      const tip = document.getElementById('radar-hover-tooltip');
+      if (!tip) return;
+      const curr = Number(currentAvg) || 0;
+      const targ = Number(targetFinal) || 0;
+      const diff = targ - curr;
+      const diffLabel = diff > 0.04
+        ? `+${formatRadarScore(diff)}`
+        : diff < -0.04
+          ? `${formatRadarScore(diff)}`
+          : '0';
+
+      tip.className = 'px-3 py-1 rounded-lg bg-radar-bg/95 border text-[11px] font-semibold text-radar-text inline-flex items-center gap-1.5 transition-all duration-150';
+      tip.style.borderColor = 'var(--widget-3-accent, var(--radar-accent))';
+      tip.style.boxShadow = '0 0 16px -4px var(--widget-3-glow, var(--radar-glow))';
+      tip.innerHTML = `
+        <span>${name}</span>
+        <span class="font-mono text-radar-muted">${formatRadarScore(curr)} → ${formatRadarScore(targ)}</span>
+        <span class="font-mono font-bold" style="color: var(--widget-3-accent-text, var(--radar-accent-text));">(${diffLabel})</span>
+      `;
+    }
+
+    function hideRadarHoverTooltip() {
+      const tip = document.getElementById('radar-hover-tooltip');
+      if (!tip) return;
+      tip.className = 'px-3 py-1 rounded-lg bg-radar-bg/85 border border-radar-border text-[11px] font-medium text-radar-muted inline-flex items-center gap-1.5 transition-all duration-150';
+      tip.style.borderColor = '';
+      tip.style.boxShadow = '';
+      tip.innerHTML = `
+        <i data-lucide="mouse-pointer-click" class="w-3 h-3" style="color: var(--widget-3-accent-text, var(--radar-accent-text));"></i>
+        <span>Hover titik pada radar untuk lihat jarak ke target</span>
+      `;
+      safeCreateIcons();
+    }
+
+    function abbreviateSubject(name) {
+      const clean = standardizeSubjectName(name);
+      const lower = clean.toLowerCase();
+
+      if (lower === 'pak' || lower.startsWith('pendidikan agama')) return 'PAK';
+      if (lower === 'pjok' || lower.startsWith('pendidikan jasmani') || lower.includes('penjas')) return 'PJOK';
+      if (lower === 'pp' || lower === 'ppkn' || lower.includes('pancasila')) return 'PP';
+
+      // Specific / Advanced subjects matched before base subjects
+      if (
+        lower === 'matl' ||
+        lower.startsWith('matemat.') ||
+        (lower.includes('matematika') && lower.includes('lanjut')) ||
+        (lower.includes('mtk') && lower.includes('lanjut'))
+      ) {
+        return 'MATL';
+      }
+      if (lower === 'mat' || lower === 'mtk' || lower === 'matematika') return 'Mat';
+
+      if (
+        lower === 'mulok' ||
+        lower.includes('muatan lokal') ||
+        (lower.includes('bahasa inggris') && lower.includes('lanjut')) ||
+        lower.includes('bahasa jerman') ||
+        lower.includes('bahasa mandarin') ||
+        lower.includes('bahasa jepang')
+      ) {
+        return 'MULOK';
+      }
+
+      if (lower === 'sejl' || (lower.includes('sejarah') && lower.includes('lanjut'))) return 'SEJL';
+
+      if (lower === 'seni' || lower.startsWith('seni')) return 'SENI';
+      if (lower === 'sos' || lower.startsWith('sosiol')) return 'SOS';
+      if (lower === 'bio' || lower.startsWith('biologi')) return 'BIO';
+      if (lower === 'kim' || lower.startsWith('kimia')) return 'KIM';
+      if (lower === 'fis' || lower.startsWith('fisika')) return 'FIS';
+      if (lower === 'geo' || lower.startsWith('geograf') || lower.startsWith('geogra.')) return 'GEO';
+      if (lower === 'inf' || lower.startsWith('informatik') || lower.startsWith('inform.')) return 'INF';
+
+      if (lower === 'bahasa indonesia') return 'B. Indo';
+      if (lower === 'bahasa inggris') return 'B. Ing';
+
+      return clean.length > 8 ? `${clean.slice(0, 7)}.` : clean;
+    }
+
+    function renderRadarDiagram(enrichedRows) {
+      const svg = document.getElementById('radar-svg');
+      if (!svg) return;
+
+      const cx = 140;
+      const cy = 112;
+      const maxR = 72;
+
+      hideRadarHoverTooltip();
+
+      if (!appState.hasScanned || !enrichedRows || enrichedRows.length === 0) {
+        const emptyCount = 8;
+        const emptyStep = (Math.PI * 2) / emptyCount;
+        const emptyRings = [0.36, 0.68, 1.0].map((scale) => {
+          const r = (maxR * scale).toFixed(1);
+          return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--radar-border)" stroke-width="1" stroke-dasharray="3 3" />`;
+        }).join('');
+
+        const emptyAxes = Array.from({ length: emptyCount }, (_, i) => {
+          const a = -Math.PI / 2 + i * emptyStep;
+          const x2 = cx + Math.cos(a) * maxR;
+          const y2 = cy + Math.sin(a) * maxR;
+          return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--radar-border)" stroke-width="1" />`;
+        }).join('');
+
+        svg.innerHTML = `
+          ${emptyRings}
+          ${emptyAxes}
+          <circle cx="${cx}" cy="${cy}" r="2.5" fill="var(--widget-3-accent, var(--radar-accent))" fill-opacity="0.55" />
+          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - maxR}" stroke="var(--widget-3-accent, var(--radar-accent))" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round">
+            <animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="5.5s" repeatCount="indefinite" />
+          </line>
+        `;
+        return;
+      }
+
+      const sample = enrichedRows.slice(0, 13);
+      const count = sample.length;
+      const step = (Math.PI * 2) / count;
+      const minScaleScore = 60;
+      const maxScaleScore = 100;
+
+      const scoreToRadius = (val) => {
+        const clamped = Math.min(maxScaleScore, Math.max(minScaleScore, Number(val) || 75));
+        return ((clamped - minScaleScore) / (maxScaleScore - minScaleScore)) * maxR;
+      };
+
+      const webRings = [0.35, 0.68, 1.0].map((scale) => {
+        const pts = [];
+        for (let i = 0; i < count; i++) {
+          const a = -Math.PI / 2 + i * step;
+          pts.push(`${(cx + Math.cos(a) * maxR * scale).toFixed(1)},${(cy + Math.sin(a) * maxR * scale).toFixed(1)}`);
+        }
+        return `<polygon points="${pts.join(' ')}" fill="none" stroke="var(--radar-border)" stroke-width="0.9" />`;
+      }).join('');
+
+      const axesMarkup = [];
+      const currentPolyPts = [];
+      const targetPolyPts = [];
+      const currentDots = [];
+      const labelsMarkup = [];
+
+      sample.forEach((row, i) => {
+        const angle = -Math.PI / 2 + i * step;
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const safeNameAttr = String(row.name || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+        const outerX = cx + cosA * maxR;
+        const outerY = cy + sinA * maxR;
+        axesMarkup.push(`<line x1="${cx}" y1="${cy}" x2="${outerX.toFixed(1)}" y2="${outerY.toFixed(1)}" stroke="var(--radar-border)" stroke-width="0.9" />`);
+
+        const currR = scoreToRadius(row.currentAvg);
+        const currX = cx + cosA * currR;
+        const currY = cy + sinA * currR;
+        currentPolyPts.push(`${currX.toFixed(1)},${currY.toFixed(1)}`);
+
+        // Clean plain radar vertex point with hover hit-target
+        currentDots.push(`
+          <g
+            class="radar-point-group cursor-pointer"
+            data-subj-name="${safeNameAttr}"
+            data-subj-curr="${row.currentAvg}"
+            data-subj-targ="${row.targetFinal}"
+            onmouseenter="showRadarHoverTooltip(this.dataset.subjName, this.dataset.subjCurr, this.dataset.subjTarg)"
+            onmouseleave="hideRadarHoverTooltip()"
+          >
+            <circle cx="${currX.toFixed(1)}" cy="${currY.toFixed(1)}" r="10" fill="transparent" />
+            <circle cx="${currX.toFixed(1)}" cy="${currY.toFixed(1)}" r="3.6" fill="var(--widget-3-accent, var(--radar-accent))" stroke="var(--radar-bg)" stroke-width="1.3" class="radar-point-core" />
+          </g>
+        `);
+
+        const targR = scoreToRadius(row.targetFinal);
+        const targX = cx + cosA * targR;
+        const targY = cy + sinA * targR;
+        targetPolyPts.push(`${targX.toFixed(1)},${targY.toFixed(1)}`);
+
+        const labelDist = maxR + 16;
+        const lx = cx + cosA * labelDist;
+        const ly = cy + sinA * labelDist;
+        const anchor = Math.abs(cosA) < 0.2 ? 'middle' : cosA > 0 ? 'start' : 'end';
+
+        labelsMarkup.push(`
+          <text
+            x="${lx.toFixed(1)}"
+            y="${ly.toFixed(1)}"
+            text-anchor="${anchor}"
+            dominant-baseline="middle"
+            fill="var(--radar-text)"
+            font-size="8.4"
+            font-weight="600"
+            class="pointer-events-none select-none"
+          >
+            ${abbreviateSubject(row.name)}
+          </text>
+        `);
+      });
+
+      svg.innerHTML = `
+        ${webRings}
+        ${axesMarkup.join('')}
+        <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - maxR}" stroke="var(--widget-3-accent, var(--radar-accent))" stroke-opacity="0.28" stroke-width="1.2">
+          <animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="8s" repeatCount="indefinite" />
+        </line>
+        <polygon points="${targetPolyPts.join(' ')}" fill="none" stroke="var(--radar-text)" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="3 2.5" />
+        <polygon points="${currentPolyPts.join(' ')}" fill="var(--widget-3-accent, var(--radar-accent))" fill-opacity="0.22" stroke="var(--widget-3-accent, var(--radar-accent))" stroke-width="1.8" />
+        ${labelsMarkup.join('')}
+        ${currentDots.join('')}
+      `;
+    }
+
+    function renderTrendChart() {
+      const svg = document.getElementById('trend-svg');
+      if (!svg) return;
+
+      const W = 760;
+      const H = 210;
+      const padL = 56;
+      const padR = 44;
+      const padT = 26;
+      const padB = 38;
+      const chartW = W - padL - padR;
+      const chartH = H - padT - padB;
+
+      const minY = 70;
+      const maxY = 100;
+      const yLevels = [70, 75, 80, 85, 90, 95, 100];
+
+      const gridLines = yLevels.map((val) => {
+        const y = padT + chartH - ((val - minY) / (maxY - minY)) * chartH;
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--radar-border)" stroke-width="1" stroke-dasharray="3 3" />
+          <text x="${padL - 10}" y="${y.toFixed(1)}" text-anchor="end" dominant-baseline="middle" fill="var(--radar-muted)" font-size="10" font-family="JetBrains Mono, monospace">${val}</text>
+        `;
+      }).join('');
+
+      const semesters = [1, 2, 3, 4];
+      const points = semesters.map((sem, idx) => {
+        const x = padL + (idx / (semesters.length - 1)) * chartW;
+        const snap = appState.semesterSnapshots[sem];
+        const val = snap ? Number(snap.average) : null;
+        const y = val !== null
+          ? padT + chartH - ((Math.min(100, Math.max(70, val)) - minY) / (maxY - minY)) * chartH
+          : null;
+        return { sem, x, y, val };
+      });
+
+      const xLabels = points.map((p) => {
+        const gradeTag = p.sem <= 2 ? 'X' : 'XI';
+        return `
+          <text x="${p.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="var(--radar-muted)" font-size="10.5" font-weight="600">
+            Sem ${p.sem} (${gradeTag})
+          </text>
+        `;
+      }).join('');
+
+      const validPoints = points.filter((p) => p.y !== null);
+      let pathMarkup = '';
+
+      if (validPoints.length >= 2) {
+        const lineCoords = validPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const areaCoords = `${validPoints[0].x.toFixed(1)},${padT + chartH} ${lineCoords} ${validPoints[validPoints.length - 1].x.toFixed(1)},${padT + chartH}`;
+        pathMarkup += `
+          <polygon points="${areaCoords}" fill="var(--widget-5-accent, var(--radar-accent))" fill-opacity="0.12" />
+          <polyline points="${lineCoords}" fill="none" stroke="var(--widget-5-accent, var(--radar-accent))" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+        `;
+      }
+
+      const dotsMarkup = points.map((p) => {
+        if (p.y === null) {
+          return `<circle cx="${p.x.toFixed(1)}" cy="${(padT + chartH / 2).toFixed(1)}" r="4" fill="var(--radar-bg)" stroke="var(--radar-border)" stroke-width="1.5" />`;
+        }
+        return `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="var(--widget-5-accent, var(--radar-accent))" stroke="var(--radar-bg)" stroke-width="2" />
+          <text x="${p.x.toFixed(1)}" y="${(p.y - 12).toFixed(1)}" text-anchor="middle" fill="var(--widget-5-accent-text, var(--radar-accent-text))" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">
+            ${p.val.toFixed(2)}
+          </text>
+        `;
+      }).join('');
+
+      const emptyHint = validPoints.length === 0
+        ? `<text x="${W / 2}" y="${padT + chartH / 2}" text-anchor="middle" dominant-baseline="middle" fill="var(--radar-muted)" font-size="11">Pindai rapor Sem 1–4 untuk menampilkan grafik tren nilai</text>`
+        : '';
+
+      svg.innerHTML = `
+        ${gridLines}
+        ${xLabels}
+        ${pathMarkup}
+        ${dotsMarkup}
+        ${emptyHint}
+      `;
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const lightboxModal = document.getElementById('rapor-lightbox-modal');
+        if (lightboxModal && !lightboxModal.classList.contains('hidden')) {
+          closeRaporLightbox();
+          return;
+        }
+        const tutorialModal = document.getElementById('tutorial-modal');
+        if (tutorialModal && !tutorialModal.classList.contains('hidden')) {
+          closeTutorialModal();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      hydrateAccountStoreFromStorage();
+      initTacticalCursor();
+      setTheme('radar-gold');
+      updateHeaderActions();
+      renderRadarDiagram([]);
+      renderTrendChart();
+      safeCreateIcons();
+    });
+  </script>
+</body>
+</html>
