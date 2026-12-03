@@ -3398,23 +3398,23 @@
       try {
         let response = null;
 
-        // 1. On Vercel (when frontend apiKey is empty), try the secure /api/scan serverless route first
+        // 1. Saat dijalankan di Vercel (apiKey kosong), gunakan jalur serverless /api/scan
         if (!apiKey && window.location.protocol.startsWith('http')) {
           try {
-            const proxyRes = await fetch('/api/scan', {
+            const proxyRes = await fetchWithBackoff('/api/scan', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload)
             });
-            if (proxyRes.ok) {
+            if (proxyRes && proxyRes.status !== 404) {
               response = proxyRes;
             }
           } catch (_) {
-            // Fall through to direct Gemini endpoint if /api/scan is not mounted
+            // Lanjut ke endpoint langsung jika /api/scan tidak tersedia
           }
         }
 
-        // 2. Direct Gemini API endpoint (used in Canvas preview or when apiKey is set)
+        // 2. Endpoint langsung Gemini API (untuk pratinjau lokal / sandbox)
         if (!response) {
           const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
           response = await fetchWithBackoff(apiUrl, {
@@ -3425,11 +3425,23 @@
         }
 
         if (!response || !response.ok) {
+          let serverMsg = '';
+          try {
+            const errJson = await response.json();
+            serverMsg = errJson?.error?.message || (typeof errJson?.error === 'string' ? errJson.error : '');
+          } catch (_) {}
+
           const status = response ? response.status : 'ERR';
-          if (!apiKey && (status === 400 || status === 403 || status === 404)) {
+          if (!apiKey && status === 404) {
             return {
               isValid: false,
-              reason: 'API Key Gemini belum dikonfigurasi di Vercel. Tambahkan GEMINI_API_KEY di Environment Variables dan buat file api/scan.js.'
+              reason: 'File api/scan.js belum terbaca di Vercel. Pastikan folder api berisi scan.js sejajar dengan index.html di GitHub.'
+            };
+          }
+          if (serverMsg) {
+            return {
+              isValid: false,
+              reason: `Gagal memindai rapor (${status}): ${serverMsg}`
             };
           }
           throw new Error(`HTTP ${status}`);
