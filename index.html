@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RADAR — Navigasi Pintar untuk Hasil Belajar</title>
-  <link rel="icon" type="image/png" href="./logo-radar.png" />
+  <link rel="icon" type="image/png" href="/logo-radar.png?v=2" />
+  <link rel="shortcut icon" type="image/png" href="/logo-radar.png?v=2" />
+  <link rel="apple-touch-icon" href="/logo-radar.png?v=2" />
 
   <!-- Google Fonts: Bruno Ace SC (Title), Saira (Main UI Text), Iceland (Creators Tab), JetBrains Mono (Scores) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -4147,4 +4149,12 @@
     window.addEventListener('DOMContentLoaded', () => {
       hydrateAccountStoreFromStorage();
       initTacticalCursor();
-      setTheme('radar-go
+      setTheme('radar-gold');
+      updateHeaderActions();
+      renderRadarDiagram([]);
+      renderTrendChart();
+      safeCreateIcons();
+    });
+  </script>
+</body>
+</html>
